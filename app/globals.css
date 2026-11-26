@@ -453,57 +453,6 @@ footer[id] {
   }
 }
 
-/* Sharper pieces used by the footer's club lighting: a floor wash and a fan of thin lasers. */
-.festival-beam {
-  position: absolute;
-  bottom: -12%;
-  left: var(--x);
-  width: 90vmax;
-  height: 150vmax;
-  margin-left: -45vmax;
-  background: conic-gradient(
-    from -9deg at 50% 100%,
-    transparent 0deg,
-    color-mix(in srgb, var(--beam) 60%, transparent) 6deg,
-    var(--beam) 9deg,
-    color-mix(in srgb, var(--beam) 60%, transparent) 12deg,
-    transparent 18deg
-  );
-  filter: blur(9px);
-  mask-image: linear-gradient(to top, #000 10%, rgb(0 0 0 / 65%) 36%, transparent 72%);
-  mix-blend-mode: screen;
-  opacity: 0.72;
-  transform-origin: 50% 100%;
-  animation: beam-sway var(--sway) ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.festival-laser {
-  position: absolute;
-  top: -6%;
-  left: var(--x);
-  width: 170vmax;
-  height: 170vmax;
-  margin-left: -85vmax;
-  background: repeating-conic-gradient(
-    from 141deg at 50% 0%,
-    transparent 0deg 3.1deg,
-    var(--beam) 3.1deg 3.32deg,
-    transparent 3.32deg 6deg
-  );
-  /* keep only the cone that points down into the room, and let it thin out with distance */
-  mask-image:
-    conic-gradient(from 141deg at 50% 0%, #000 0deg 78deg, transparent 78deg),
-    radial-gradient(circle at 50% 0%, #000 0%, rgb(0 0 0 / 70%) 28%, transparent 58%);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
-  mix-blend-mode: screen;
-  opacity: 0.8;
-  transform-origin: 50% 0%;
-  animation: beam-sway var(--sway) ease-in-out infinite alternate;
-  will-change: transform;
-}
-
 @keyframes beam-sway {
   from {
     transform: rotate(var(--from));
@@ -599,65 +548,15 @@ main dialog img {
     linear-gradient(to bottom, rgb(14 15 17 / 70%) 0%, rgb(14 15 17 / 0%) 24%);
 }
 
-/* ---------- Footer: a dark room ----------
+/* ---------- Footer ----------
 
-   The page ends in a techno club with the lights low: a few thin lasers scanning slowly from
-   the rig in deep red and cold blue, and a dull red glow off the floor. Mostly black. */
+   The page ends under the same light it opened with: the hero's white beams through haze,
+   a few out-of-focus lights and the same soft colour. */
 .club-lights {
-  --beat: 984ms;
-
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-}
-
-/* The lasers reuse the intro's fan, turned right down and slowed. */
-.club-lights .festival-laser {
-  opacity: 0.8;
-  animation:
-    beam-sway var(--sway) ease-in-out infinite alternate,
-    club-pulse calc(var(--beat) * 4) ease-in-out infinite alternate;
-}
-
-@keyframes club-pulse {
-  from {
-    opacity: 0.85;
-  }
-
-  to {
-    opacity: 0.4;
-  }
-}
-
-/* Two slow crimson washes off the floor give the room some depth. */
-.club-lights .festival-beam {
-  opacity: 0.5;
-  filter: blur(14px);
-}
-
-/* Red light coming up off the floor through the haze. */
-.club-floor {
-  position: absolute;
-  inset: 38% -10% -25%;
-  background: radial-gradient(
-    ellipse at 50% 100%,
-    rgb(225 22 52 / 62%),
-    rgb(150 12 36 / 30%) 38%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-  animation: club-breathe calc(var(--beat) * 8) ease-in-out infinite alternate;
-}
-
-@keyframes club-breathe {
-  from {
-    opacity: 0.55;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 /* Keeps the heading and the contact details readable over the lights. */
@@ -913,8 +812,8 @@ main dialog img {
   }
 
   .ticker,
-  .club-lights .festival-laser,
-  .club-floor {
+  .club-lights .soft-beam,
+  .club-lights .bokeh {
     animation: none;
   }
 

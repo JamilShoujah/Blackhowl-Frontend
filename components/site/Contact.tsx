@@ -1,39 +1,15 @@
-import { type CSSProperties } from 'react';
 import { contactEmail, contactHref, contactPhone, socialLinks } from '@/lib/content';
 import CopyButton from './CopyButton';
-
-// The page ends in a dark room: a few slow lasers in deep red and cold blue over a dull red floor.
-const washes = [
-  { x: '22%', colour: '#c8102e', from: '-8deg', to: '14deg', seconds: 14 },
-  { x: '78%', colour: '#7a0f2a', from: '10deg', to: '-12deg', seconds: 17 },
-];
-
-const lasers = [
-  { x: '14%', colour: '#ff1f3d', from: '-10deg', to: '16deg', seconds: 9 },
-  { x: '52%', colour: '#3a6bff', from: '12deg', to: '-12deg', seconds: 13 },
-  { x: '88%', colour: '#ff1f3d', from: '14deg', to: '-12deg', seconds: 11 },
-];
+import StageLights from './StageLights';
 
 // Every "Get in touch" button on the page leads here. The visitor can open their mail app with
 // the brief already laid out, or copy the address and write from wherever they read mail.
 const Contact = () => (
   <footer id="contact" className="relative flex min-h-[100svh] flex-col overflow-hidden border-t border-line">
+    {/* The same white stage light and soft colour as the hero. */}
     <div aria-hidden="true" className="club-lights">
-      <span className="club-floor" />
-      {washes.map(({ x, colour, from, to, seconds }) => (
-        <span
-          key={x}
-          className="festival-beam"
-          style={{ '--x': x, '--beam': colour, '--from': from, '--to': to, '--sway': `${seconds}s` } as CSSProperties}
-        />
-      ))}
-      {lasers.map(({ x, colour, from, to, seconds }) => (
-        <span
-          key={x}
-          className="festival-laser"
-          style={{ '--x': x, '--beam': colour, '--from': from, '--to': to, '--sway': `${seconds}s` } as CSSProperties}
-        />
-      ))}
+      <StageLights />
+      <span className="hero-tint absolute inset-0" />
       <span className="club-shade" />
     </div>
 
