@@ -74,6 +74,14 @@ const Hero = () => (
       className="hero-photo object-cover object-[52%_center]"
       sizes="100vw"
     />
+    <Image
+      src="/media/blackhowl/hero-backstage.jpg"
+      alt=""
+      fill
+      priority
+      className="hero-photo hero-lights object-cover object-[52%_center]"
+      sizes="100vw"
+    />
     <div className="hero-scrim absolute inset-0" />
     <FestivalLights />
 

@@ -558,10 +558,26 @@ html[data-intro='skip'] .menu-toggle {
   animation: none;
 }
 
-/* Full-screen backstage photo, kept dark and mostly drained of colour so the headline carries
-   the screen. saturate: 0 is fully black and white, 1 is the photo's own colour. */
+/* Full-screen backstage photo in dark black and white, so the headline carries the screen. */
 .hero-photo {
-  filter: brightness(0.42) contrast(1.05) saturate(0.35);
+  filter: grayscale(1) brightness(0.36) contrast(1.1);
+}
+
+/* A second copy of the photo with everything but the stage lights crushed to black, screened
+   over the grey one: only the lights keep their brightness, as white light. Raise the brightness
+   value to let more of the photo through, lower it to keep only the hottest lights. */
+.hero-photo.hero-lights {
+  filter: grayscale(1) brightness(0.6) contrast(6);
+  mix-blend-mode: screen;
+}
+
+/* Page photos in black and white; the project lightbox keeps the original colour. */
+main img:not(.hero-photo) {
+  filter: grayscale(1);
+}
+
+main dialog img {
+  filter: none;
 }
 
 .hero-scrim {
