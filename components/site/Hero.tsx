@@ -87,6 +87,7 @@ const Hero = () => (
       className="hero-photo hero-lights object-cover object-[52%_center]"
       sizes={heroSizes}
     />
+    <div className="hero-tint absolute inset-0" />
     <div className="hero-scrim absolute inset-0" />
     <FestivalLights />
 

@@ -516,6 +516,7 @@ footer[id] {
 
 /* The stage photo comes up out of the dark as the moon leaves. */
 .hero-photo,
+.hero-tint,
 .hero-scrim {
   animation: intro-fade 1400ms ease 1300ms both;
 }
@@ -551,6 +552,7 @@ html[data-intro='skip'] .festival-lights {
 
 html[data-intro='skip'] .site-logo,
 html[data-intro='skip'] .hero-photo,
+html[data-intro='skip'] .hero-tint,
 html[data-intro='skip'] .hero-scrim,
 html[data-intro='skip'] .intro-item,
 html[data-intro='skip'] .site-nav,
@@ -578,6 +580,17 @@ main img:not(.hero-photo) {
 
 main dialog img {
   filter: none;
+}
+
+/* Soft colour washes over the lights. The "color" blend keeps the photo's own brightness, so
+   the dark parts stay black and only the lit haze and beams pick up the tint. Raise or lower
+   the last number in each rgb() for stronger or fainter colour. */
+.hero-tint {
+  background:
+    radial-gradient(ellipse 46% 38% at 28% 20%, rgb(255 176 92 / 60%), transparent 72%),
+    radial-gradient(ellipse 42% 44% at 80% 30%, rgb(132 104 255 / 62%), transparent 72%),
+    radial-gradient(ellipse 34% 30% at 56% 8%, rgb(84 150 255 / 45%), transparent 72%);
+  mix-blend-mode: color;
 }
 
 .hero-scrim {
@@ -917,6 +930,7 @@ main dialog img {
   /* No load intro: everything is in place from the start. */
   .site-logo,
   .hero-photo,
+  .hero-tint,
   .hero-scrim,
   .intro-item,
   .site-nav,
