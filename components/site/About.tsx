@@ -4,7 +4,7 @@ import { firstYear } from '@/lib/content';
 const About = () => (
   <section id="about" className="section">
     <div className="wrap">
-      <h2 className="display display-xl text-balance">The crew behind the lights</h2>
+      <h2 className="display display-xl text-balance">The crew behind the show</h2>
 
       <div className="mt-8 grid gap-x-16 gap-y-8 sm:mt-14 sm:gap-y-12 lg:grid-cols-12">
         <div className="flex flex-col gap-8 sm:gap-10 lg:col-span-5">
