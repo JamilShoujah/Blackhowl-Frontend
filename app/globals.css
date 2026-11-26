@@ -551,7 +551,7 @@ main dialog img {
 /* ---------- Footer ----------
 
    The page ends under the same light it opened with: the hero's white beams through haze,
-   a few out-of-focus lights and the same soft colour. */
+   and a few out-of-focus lights, in white only. */
 .club-lights {
   position: absolute;
   inset: 0;

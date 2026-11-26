@@ -20,7 +20,7 @@ const About = () => (
           </div>
           <div className="relative aspect-[3/2] overflow-hidden lg:mt-auto">
             <Image
-              src="/media/blackhowl/byblos-crew-day.jpg"
+              src="/media/placeholder/p16.jpg"
               alt="Black Howl crew in the stands above a festival site by the sea"
               fill
               className="object-cover"
@@ -32,7 +32,7 @@ const About = () => (
         <div className="lg:col-span-7">
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
-              src="/media/blackhowl/crew-backstage-arena.jpg"
+              src="/media/placeholder/p17.jpg"
               alt="Black Howl crew on stage in an arena before a show"
               fill
               className="object-cover"

@@ -5,15 +5,14 @@ import StageLights from './StageLights';
 // Every "Get in touch" button on the page leads here. The visitor can open their mail app with
 // the brief already laid out, or copy the address and write from wherever they read mail.
 const Contact = () => (
-  <footer id="contact" className="relative flex min-h-[100svh] flex-col overflow-hidden border-t border-line">
-    {/* The same white stage light and soft colour as the hero. */}
+  <footer id="contact" className="relative flex flex-col overflow-hidden border-t border-line">
+    {/* The same white stage light as the hero, without the colour. */}
     <div aria-hidden="true" className="club-lights">
       <StageLights />
-      <span className="hero-tint absolute inset-0" />
       <span className="club-shade" />
     </div>
 
-    <div className="relative z-10 mt-auto px-6 pb-10 pt-[36svh] sm:px-10 sm:pb-12 lg:px-16">
+    <div className="relative z-10 mt-auto px-6 pb-10 pt-24 sm:pt-32 sm:px-10 sm:pb-12 lg:px-16">
       <div className="wrap">
         <h2 className="display text-[clamp(3.6rem,15vw,15rem)]">Get in touch</h2>
 
