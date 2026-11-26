@@ -567,7 +567,7 @@ html[data-intro='skip'] .menu-toggle {
    over the grey one: only the lights keep their brightness, as white light. Raise the brightness
    value to let more of the photo through, lower it to keep only the hottest lights. */
 .hero-photo.hero-lights {
-  filter: grayscale(1) brightness(0.6) contrast(6);
+  filter: grayscale(1) brightness(0.66) contrast(3.6);
   mix-blend-mode: screen;
 }
 

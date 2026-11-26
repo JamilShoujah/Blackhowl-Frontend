@@ -30,6 +30,11 @@ const discs = [
   { x: '94%', y: '70%', size: 7, colour: WARM, blur: 8, glow: 0.2, seconds: 8.5, dx: '-1vmin', dy: '1vmin' },
 ];
 
+// The photo covers the screen, so on a tall screen it is drawn 1.5x as wide as the screen is
+// high (it is a 3:2 photo). Telling the browser that stops phones downloading a small copy and
+// stretching it.
+const heroSizes = '(max-aspect-ratio: 3/2) 150vh, 100vw';
+
 const FestivalLights = () => (
   <div aria-hidden="true" className="festival-lights">
     <span className="stage-haze" />
@@ -72,7 +77,7 @@ const Hero = () => (
       fill
       priority
       className="hero-photo object-cover object-[52%_center]"
-      sizes="100vw"
+      sizes={heroSizes}
     />
     <Image
       src="/media/blackhowl/hero-backstage.jpg"
@@ -80,7 +85,7 @@ const Hero = () => (
       fill
       priority
       className="hero-photo hero-lights object-cover object-[52%_center]"
-      sizes="100vw"
+      sizes={heroSizes}
     />
     <div className="hero-scrim absolute inset-0" />
     <FestivalLights />
