@@ -574,7 +574,7 @@ html[data-intro='skip'] .menu-toggle {
 }
 
 /* Page photos in black and white; the project lightbox keeps the original colour. */
-main img:not(.hero-photo) {
+main img:not(.hero-photo, .service-icon) {
   filter: grayscale(1);
 }
 
