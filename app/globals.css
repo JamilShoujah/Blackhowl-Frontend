@@ -352,10 +352,10 @@ footer[id] {
   opacity: clamp(0, calc(var(--intro) * 2 - 1), 1);
 }
 
-/* Intro lighting: stage light seen out of focus. A few very soft beams through haze and a
-   field of blurred discs of light, drifting slowly. Restrained colour (amber, warm white,
-   cool blue, one touch of rose), nothing sharp, nothing flashing. It is the backdrop for the
-   moon while the page opens, and fades out as the photo arrives. */
+/* Intro lighting: white stage light through haze, out of focus. Broad pale beams falling from
+   the rig, a blue-grey fog and a few blurred lights at stage level. Almost no colour, nothing
+   sharp, nothing flashing. It is the backdrop for the moon while the page opens, and fades
+   out as the photo arrives. */
 .festival-lights {
   position: absolute;
   inset: 0;
@@ -380,39 +380,39 @@ footer[id] {
   }
 }
 
-/* Light hanging in the haze: warm from one side of the stage, cool from the other. */
+/* The fog itself: a cold blue-grey that the beams light up. */
 .stage-haze {
   position: absolute;
   inset: -10%;
   background:
-    radial-gradient(ellipse 55% 45% at 18% 96%, rgb(255 177 104 / 30%), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 84% 98%, rgb(111 180 255 / 26%), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 50% 104%, rgb(232 106 166 / 14%), transparent 70%);
-  filter: blur(24px);
+    radial-gradient(ellipse 70% 55% at 62% 30%, rgb(108 116 160 / 34%), transparent 72%),
+    radial-gradient(ellipse 60% 45% at 30% 70%, rgb(92 98 132 / 26%), transparent 72%),
+    radial-gradient(ellipse 90% 40% at 50% 100%, rgb(60 62 78 / 40%), transparent 75%);
+  filter: blur(30px);
   mix-blend-mode: screen;
 }
 
-/* A beam so soft it is more a brightening of the haze than a shape. */
+/* A beam from the rig above: wide, pale and heavily blurred, slanting down across the room. */
 .soft-beam {
   position: absolute;
-  bottom: -14%;
+  top: -18%;
   left: var(--x);
-  width: 110vmax;
-  height: 150vmax;
-  margin-left: -55vmax;
+  width: 120vmax;
+  height: 160vmax;
+  margin-left: -60vmax;
   background: conic-gradient(
-    from -11deg at 50% 100%,
+    from 168deg at 50% 0%,
     transparent 0deg,
-    color-mix(in srgb, var(--beam) 45%, transparent) 8deg,
-    color-mix(in srgb, var(--beam) 70%, transparent) 11deg,
-    color-mix(in srgb, var(--beam) 45%, transparent) 14deg,
-    transparent 22deg
+    color-mix(in srgb, var(--beam) 40%, transparent) 7deg,
+    color-mix(in srgb, var(--beam) 78%, transparent) 12deg,
+    color-mix(in srgb, var(--beam) 40%, transparent) 17deg,
+    transparent 24deg
   );
-  filter: blur(38px);
-  mask-image: linear-gradient(to top, #000 6%, rgb(0 0 0 / 50%) 34%, transparent 70%);
+  filter: blur(34px);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 85%) 0%, #000 22%, rgb(0 0 0 / 45%) 58%, transparent 88%);
   mix-blend-mode: screen;
-  opacity: 0.34;
-  transform-origin: 50% 100%;
+  opacity: 0.42;
+  transform-origin: 50% 0%;
   animation: beam-sway var(--sway) ease-in-out infinite alternate;
   will-change: transform;
 }

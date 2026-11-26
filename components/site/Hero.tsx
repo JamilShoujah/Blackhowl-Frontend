@@ -5,36 +5,29 @@ import { contactSectionHref } from '@/lib/content';
 // Order in which the pieces arrive during the load intro (see "Load intro" in app/globals.css).
 const step = (index: number) => ({ '--i': index }) as CSSProperties;
 
-// Stage light seen out of focus, the way a camera at the back of the room sees it: a few very
-// soft beams through haze and a field of blurred discs of light, drifting slowly behind the
-// moon while the page opens. It fades away as the real stage photo arrives.
-const AMBER = '#ffb168';
-const WARM = '#fff1dc';
-const BLUE = '#6fb4ff';
-const ROSE = '#e86aa6';
+// White stage light through haze, out of focus: broad pale beams falling from the rig, a
+// blue-grey fog, and a few blurred lights at stage level. Almost no colour. It sits behind the
+// moon while the page opens and fades away as the real stage photo arrives.
+const WHITE = '#eef0f6';
+const COOL = '#b9c3e2';
+const WARM = '#d9d2c4';
 
 const beams = [
-  { x: '14%', colour: AMBER, from: '-4deg', to: '18deg', seconds: 8 },
-  { x: '50%', colour: WARM, from: '-9deg', to: '9deg', seconds: 10 },
-  { x: '86%', colour: BLUE, from: '6deg', to: '-18deg', seconds: 9 },
+  { x: '26%', colour: WHITE, from: '30deg', to: '16deg', seconds: 11 },
+  { x: '52%', colour: WHITE, from: '20deg', to: '32deg', seconds: 9 },
+  { x: '78%', colour: COOL, from: '34deg', to: '22deg', seconds: 13 },
+  { x: '96%', colour: WHITE, from: '18deg', to: '28deg', seconds: 10 },
 ];
 
-// Bigger discs are further out of focus: softer and dimmer. Sizes are in vmin.
+// A few lights at stage level, far out of focus. Sizes are in vmin.
 const discs = [
-  { x: '8%', y: '70%', size: 20, colour: AMBER, blur: 14, glow: 0.34, seconds: 9, dx: '2vmin', dy: '-3vmin' },
-  { x: '19%', y: '86%', size: 11, colour: WARM, blur: 6, glow: 0.5, seconds: 7, dx: '-1vmin', dy: '-2vmin' },
-  { x: '27%', y: '58%', size: 7, colour: AMBER, blur: 3, glow: 0.55, seconds: 6, dx: '1.5vmin', dy: '1vmin' },
-  { x: '36%', y: '80%', size: 15, colour: ROSE, blur: 10, glow: 0.3, seconds: 10, dx: '2vmin', dy: '-2vmin' },
-  { x: '44%', y: '92%', size: 9, colour: WARM, blur: 5, glow: 0.45, seconds: 8, dx: '-2vmin', dy: '-1vmin' },
-  { x: '56%', y: '74%', size: 6, colour: BLUE, blur: 3, glow: 0.5, seconds: 6.5, dx: '1vmin', dy: '-1.5vmin' },
-  { x: '63%', y: '88%', size: 17, colour: BLUE, blur: 12, glow: 0.3, seconds: 11, dx: '-2vmin', dy: '-3vmin' },
-  { x: '73%', y: '62%', size: 8, colour: WARM, blur: 4, glow: 0.5, seconds: 7.5, dx: '2vmin', dy: '1vmin' },
-  { x: '82%', y: '82%', size: 12, colour: AMBER, blur: 7, glow: 0.42, seconds: 8.5, dx: '-1.5vmin', dy: '-2vmin' },
-  { x: '93%', y: '68%', size: 22, colour: BLUE, blur: 16, glow: 0.28, seconds: 12, dx: '-3vmin', dy: '-2vmin' },
-  { x: '14%', y: '40%', size: 5, colour: WARM, blur: 3, glow: 0.38, seconds: 7, dx: '1vmin', dy: '1.5vmin' },
-  { x: '88%', y: '36%', size: 6, colour: AMBER, blur: 3, glow: 0.36, seconds: 9, dx: '-1vmin', dy: '1vmin' },
-  { x: '68%', y: '24%', size: 4, colour: WARM, blur: 2, glow: 0.3, seconds: 8, dx: '1vmin', dy: '-1vmin' },
-  { x: '31%', y: '20%', size: 4.5, colour: BLUE, blur: 2, glow: 0.28, seconds: 10, dx: '-1vmin', dy: '1vmin' },
+  { x: '10%', y: '74%', size: 16, colour: COOL, blur: 16, glow: 0.2, seconds: 10, dx: '2vmin', dy: '-2vmin' },
+  { x: '24%', y: '86%', size: 9, colour: WARM, blur: 9, glow: 0.26, seconds: 8, dx: '-1vmin', dy: '-1vmin' },
+  { x: '40%', y: '78%', size: 12, colour: WHITE, blur: 12, glow: 0.18, seconds: 11, dx: '1.5vmin', dy: '-2vmin' },
+  { x: '57%', y: '88%', size: 8, colour: WARM, blur: 8, glow: 0.24, seconds: 9, dx: '-1.5vmin', dy: '-1vmin' },
+  { x: '69%', y: '76%', size: 14, colour: COOL, blur: 14, glow: 0.2, seconds: 12, dx: '-2vmin', dy: '-2vmin' },
+  { x: '83%', y: '84%', size: 10, colour: WHITE, blur: 10, glow: 0.22, seconds: 9.5, dx: '1vmin', dy: '-1.5vmin' },
+  { x: '94%', y: '70%', size: 7, colour: WARM, blur: 8, glow: 0.2, seconds: 8.5, dx: '-1vmin', dy: '1vmin' },
 ];
 
 const FestivalLights = () => (
