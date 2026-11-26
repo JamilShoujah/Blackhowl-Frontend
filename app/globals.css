@@ -558,9 +558,10 @@ html[data-intro='skip'] .menu-toggle {
   animation: none;
 }
 
-/* Full-screen backstage photo, kept dark so the moon and the headline carry the screen. */
+/* Full-screen backstage photo, kept dark and mostly drained of colour so the headline carries
+   the screen. saturate: 0 is fully black and white, 1 is the photo's own colour. */
 .hero-photo {
-  filter: brightness(0.42) contrast(1.05) saturate(0.75);
+  filter: brightness(0.42) contrast(1.05) saturate(0.35);
 }
 
 .hero-scrim {
