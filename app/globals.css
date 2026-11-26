@@ -1,25 +1,43 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #000000;
-  --foreground: #171717;
+/*
+  Black Howl design system.
+  Built from the logo: white linework on coal, with colour living only inside the moon.
+  So the page is monochrome, and the aurora appears in exactly two round places:
+  the logo's moon and the moon rising behind the contact section.
+*/
+
+@theme {
+  --color-coal: #0e0f11;
+  --color-slate: #17191c;
+  --color-bone: #f3f4f1;
+  --color-ash: #9a9f9c;
+  --color-line: rgb(243 244 241 / 14%);
+  --color-aurora-green: #4fe0a0;
+  --color-aurora-teal: #1fb3ae;
+  --color-aurora-violet: #5a4fd0;
+
+  --font-display: var(--font-display-face), 'Arial Narrow', sans-serif;
+  --font-sans: var(--font-hanken), Arial, Helvetica, sans-serif;
 }
+
+/* ---------- Base ---------- */
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: #000000;
+  background: var(--color-coal);
   overscroll-behavior-y: none;
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-archivo), Arial, Helvetica, sans-serif;
+  background: var(--color-coal);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
   overscroll-behavior-y: none;
 }
 
@@ -28,267 +46,733 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-.display-font {
-  font-family: var(--font-archivo-black), var(--font-archivo), Arial, Helvetica, sans-serif;
-  font-weight: 400;
-  letter-spacing: 0;
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-aurora-green);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--color-bone);
+  color: var(--color-coal);
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* ---------- Type ---------- */
+
+/* Tall, tight, heavy capitals: the voice of a gig poster. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 0.9;
   text-transform: uppercase;
 }
 
-.hero-section {
-  min-height: 100svh;
-}
-
-.hero-copy {
-  text-shadow: 0 24px 54px rgb(0 0 0 / 54%);
-}
-
-.hero-copy-text {
-  text-wrap: balance;
-}
-
-.hero-overlay {
-  background: linear-gradient(90deg, rgb(0 0 0 / 72%) 0%, rgb(0 0 0 / 46%) 58%, rgb(0 0 0 / 30%) 100%);
-}
-
-.hero-welcome-line {
-  font-size: clamp(2.7rem, 6.1vw, 5.2rem);
-  line-height: 0.9;
-}
-
-.hero-brand-line {
-  font-size: clamp(2.9rem, 6.55vw, 5.55rem);
-  line-height: 0.86;
-}
-
-.hero-marquee {
-  color: rgb(255 255 255 / 16%);
-  transform-origin: left center;
-  width: max-content;
-  animation: marquee 18s linear infinite;
+.display-hero {
+  font-size: clamp(3.6rem, 17.4vw, 19rem);
+  font-weight: 800;
+  line-height: 0.78;
   white-space: nowrap;
 }
 
-.section-title {
-  text-wrap: balance;
+.display-xl {
+  font-size: clamp(3rem, 8.5vw, 8rem);
 }
 
-.project-arrow {
-  display: inline-flex;
-  height: 52px;
-  width: 52px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 78%);
-  color: white;
-  transition:
-    background 180ms ease,
-    transform 180ms ease;
+.display-lg {
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
 }
 
-.project-arrow:hover {
-  background: rgb(0 0 0 / 92%);
-  transform: scale(1.04);
+.display-md {
+  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
 }
 
-.project-carousel-stage {
-  --project-gap: 1.25rem;
-  --project-card-width: 100%;
-  --project-step: calc(100% + var(--project-gap));
-  isolation: isolate;
-  overflow: hidden;
-  padding: 0 0.35rem 3.2rem;
-  margin: 0 -0.35rem -3.2rem;
+.lede {
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
 }
 
-.project-track {
-  display: flex;
-  gap: var(--project-gap);
-  will-change: transform;
+.muted {
+  color: var(--color-ash);
 }
 
-.project-track-smooth {
-  transition: transform 1350ms cubic-bezier(0.16, 1, 0.3, 1);
+/* ---------- Layout ---------- */
+
+.section {
+  padding: 4rem 1.5rem;
 }
 
-.project-track-reset {
-  transition: none;
+.section-raised {
+  background: var(--color-slate);
 }
 
-.project-card {
-  flex: 0 0 var(--project-card-width);
-  box-shadow: 0 18px 48px rgb(0 0 0 / 8%);
-  transition:
-    box-shadow 420ms ease,
-    transform 420ms ease;
+.wrap {
+  margin-inline: auto;
+  max-width: 1480px;
 }
 
-.project-card:hover {
-  box-shadow: 0 24px 64px rgb(0 0 0 / 12%);
-  transform: translateY(-3px);
+.rule {
+  border-top: 1px solid var(--color-line);
 }
 
-.project-card img {
-  transition:
-    filter 760ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.project-card:hover img {
-  transform: scale(1.035);
-}
-
-.project-card h3 {
-  max-width: 100%;
-}
-
-.quote-arrow {
-  display: inline-flex;
-  height: 58px;
-  width: 58px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 68%);
-  color: #111111;
-  transition:
-    background 180ms ease,
-    transform 180ms ease;
-}
-
-.quote-arrow:hover {
-  background: white;
-  transform: scale(1.04);
-}
-
-.cube-footer::before {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background:
-    linear-gradient(30deg, transparent 37%, rgb(255 255 255 / 4%) 37% 63%, transparent 63%) 0 0 / 360px 208px,
-    linear-gradient(150deg, transparent 37%, rgb(0 0 0 / 70%) 37% 63%, transparent 63%) 180px 104px / 360px 208px,
-    linear-gradient(90deg, rgb(255 255 255 / 3%) 50%, rgb(0 0 0 / 25%) 50%) 0 0 / 360px 208px;
-  opacity: 0.8;
-}
-
-.cube-footer::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: linear-gradient(to top, transparent, rgb(31 31 31 / 88%) 68%, #1f1f1f);
-}
-
-.social-button {
-  display: inline-flex;
-  height: 42px;
-  width: 42px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 7px;
-  background: white;
-  color: #111111;
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
-}
-
-.social-button:hover {
-  opacity: 0.8;
-  transform: translateY(-1px);
-}
-
-.social-button-disabled {
-  cursor: default;
-  opacity: 0.42;
-}
-
-.social-button-disabled:hover {
-  opacity: 0.42;
-  transform: none;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0) scaleX(1.045);
-  }
-
-  to {
-    transform: translateX(-50%) scaleX(1.045);
-  }
-}
-
-@media (max-width: 900px) {
-  .project-arrow {
-    height: 48px;
-    width: 48px;
-  }
-
-  .quote-arrow {
-    height: 48px;
-    width: 48px;
-  }
-
-  .projects-viewport {
-    margin-top: 2.5rem;
-  }
-}
-
-@media (max-width: 767px) {
-  .project-carousel-stage {
-    margin: 0 0 -2.8rem;
-    padding: 0 0 2.8rem;
-  }
-
-  .project-card {
-    box-shadow: 0 16px 42px rgb(0 0 0 / 10%);
-  }
-}
-
-@media (min-width: 768px) {
-  .project-carousel-stage {
-    --project-card-width: calc((100% - 1.25rem) / 2);
-    --project-step: calc((100% - 1.25rem) / 2 + 1.25rem);
+@media (min-width: 640px) {
+  .section {
+    padding: 7rem 2.5rem;
   }
 }
 
 @media (min-width: 1024px) {
-  .project-carousel-stage {
-    --project-card-width: calc((100% - 2.5rem) / 3);
-    --project-step: calc((100% - 2.5rem) / 3 + 1.25rem);
+  .section {
+    padding: 9rem 4rem;
   }
 }
 
-@media (max-height: 800px) and (min-width: 768px) {
-  .hero-copy {
-    max-width: 720px;
-  }
+/* ---------- Controls ---------- */
 
-  .hero-copy-text {
-    font-size: clamp(2.8rem, 5.6vw, 5.6rem);
-    line-height: 0.88;
-  }
+.button {
+  display: inline-flex;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-bone);
+  padding: 0 2rem;
+  color: var(--color-coal);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
 
-  .hero-marquee {
-    bottom: 1vh;
+/* Hover styles only where there is a real pointer; on touch screens they stick after a tap. */
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-aurora-green);
   }
 }
 
-@media (max-width: 640px) {
-  .hero-overlay {
-    background: linear-gradient(90deg, rgb(0 0 0 / 74%) 0%, rgb(0 0 0 / 52%) 58%, rgb(0 0 0 / 36%) 100%);
+/* The second choice beside a primary button. */
+.button-quiet {
+  border: 1px solid rgb(243 244 241 / 45%);
+  background: transparent;
+  color: var(--color-bone);
+}
+
+@media (hover: hover) {
+  .button-quiet:hover {
+    border-color: var(--color-bone);
+    background: var(--color-bone);
+    color: var(--color-coal);
+  }
+}
+
+.button-small {
+  height: 2.6rem;
+  padding: 0 1.25rem;
+  font-size: 1rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  height: 3.25rem;
+  width: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(243 244 241 / 30%);
+  border-radius: 999px;
+  color: var(--color-bone);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+@media (hover: hover) {
+  .icon-button:hover {
+    background: var(--color-bone);
+    border-color: var(--color-bone);
+    color: var(--color-coal);
+  }
+}
+
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: rgb(243 244 241 / 35%);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 180ms ease;
+}
+
+.text-link:hover {
+  text-decoration-color: var(--color-aurora-green);
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 300ms ease,
+    padding 300ms ease,
+    border-color 300ms ease;
+}
+
+.site-header-solid {
+  background-color: rgb(14 15 17 / 84%);
+  border-bottom-color: var(--color-line);
+  backdrop-filter: blur(14px);
+}
+
+/* ---------- The moon ---------- */
+
+/* A disc with the logo's keyline: a gap of background, then a thin white ring. */
+.moon {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px var(--color-coal),
+    0 0 0 12px var(--color-bone);
+  overflow: hidden;
+}
+
+/* ---------- Load intro ----------
+
+   When the page loads, the logo opens as a large moon in the middle of a dark screen. After a
+   beat it glides to its place in the header, shedding the moon photograph and gaining its
+   wordmark, while the stage photo, the headline and the navigation arrive in turn. About
+   three seconds, once per visit, and any scroll, tap or key press ends it at once (Header).
+
+   It is all CSS, so it needs no script to run and the page never waits on one. --intro is the
+   logo's progress: 0 is the moon, 1 is the logo at rest. Scrolling plays no part in it. */
+
+@property --intro {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.hero {
+  min-height: 100svh;
+}
+
+.site-logo {
+  /* where the logo rests: the header's padding plus half its own size */
+  --logo-size: 4rem;
+  --logo-cx: calc(1.5rem + var(--logo-size) / 2);
+  --logo-cy: calc(1rem + var(--logo-size) / 2);
+  /* how much bigger it is as the moon */
+  --moon-scale: 5.2;
+  /* the disc sits a little above the middle of the artwork, so aim slightly low to centre it */
+  --moon-drop: calc(var(--logo-size) * var(--moon-scale) * 0.0763);
+  --away: calc(1 - var(--intro));
+
+  width: var(--logo-size);
+  height: var(--logo-size);
+  transform: translate(
+      calc((50vw - var(--logo-cx)) * var(--away)),
+      calc((42svh - var(--logo-cy) + var(--moon-drop)) * var(--away))
+    )
+    scale(calc(1 + (var(--moon-scale) - 1) * var(--away)));
+  transform-origin: center;
+  /* a soft halo while it is a moon, gone by the time it is a logo */
+  filter: drop-shadow(0 0 calc(var(--away) * 7px) rgb(243 244 241 / 55%));
+  transition:
+    width 300ms ease,
+    height 300ms ease;
+  animation:
+    moon-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    moon-to-logo 1200ms cubic-bezier(0.7, 0, 0.2, 1) 1200ms both;
+  will-change: transform;
+}
+
+.site-logo-compact {
+  --logo-size: 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .site-logo {
+    --logo-size: 6rem;
+    --logo-cx: calc(2.5rem + var(--logo-size) / 2);
+    --logo-cy: calc(1.5rem + var(--logo-size) / 2);
+    --moon-scale: 4.6;
   }
 
-  .hero-welcome-line {
-    font-size: clamp(30px, 9vw, 36px);
+  .site-logo-compact {
+    --logo-size: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-logo {
+    --logo-cx: calc(4rem + var(--logo-size) / 2);
+    --moon-scale: 6;
+  }
+}
+
+/* Short screens: a smaller moon, so it never runs off the top or bottom. */
+@media (max-height: 700px) {
+  .site-logo {
+    --moon-scale: 3.4;
+  }
+}
+
+@media (max-height: 480px) {
+  .site-logo {
+    --logo-size: 3.5rem;
+    --moon-scale: 2.6;
+  }
+}
+
+/* The moon comes up from slightly below and out of the dark. */
+@keyframes moon-rise {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
   }
 
-  .hero-brand-line {
-    font-size: clamp(32px, 9.7vw, 38px);
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes moon-to-logo {
+  from {
+    --intro: 0;
   }
 
-  .hero-marquee {
-    bottom: 4vh;
+  to {
+    --intro: 1;
+  }
+}
+
+/* The moon layers (photograph, solid wolf) fade away as it becomes the flat logo. */
+.logo-moon {
+  opacity: var(--away);
+}
+
+/* The wordmark only appears over the second half of the journey. */
+.logo-wordmark {
+  opacity: clamp(0, calc(var(--intro) * 2 - 1), 1);
+}
+
+/* The stage photo comes up out of the dark as the moon leaves. */
+.hero-photo,
+.hero-scrim {
+  animation: intro-fade 1400ms ease 1300ms both;
+}
+
+/* Headline, text and button rise into place one after another. */
+.intro-item {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(1550ms + var(--i, 0) * 120ms) both;
+}
+
+/* The navigation is last, once the logo has landed beside it. */
+.site-nav,
+.menu-toggle {
+  animation: intro-fade 600ms ease 2300ms both;
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+/* Skipped (return visit, deep link, or the visitor moved on): everything is simply in place. */
+html[data-intro='skip'] .site-logo,
+html[data-intro='skip'] .hero-photo,
+html[data-intro='skip'] .hero-scrim,
+html[data-intro='skip'] .intro-item,
+html[data-intro='skip'] .site-nav,
+html[data-intro='skip'] .menu-toggle {
+  animation: none;
+}
+
+/* Full-screen backstage photo, kept dark so the moon and the headline carry the screen. */
+.hero-photo {
+  filter: brightness(0.42) contrast(1.05) saturate(0.75);
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(to top, var(--color-coal) 0%, rgb(14 15 17 / 78%) 30%, rgb(14 15 17 / 0%) 62%),
+    linear-gradient(to bottom, rgb(14 15 17 / 70%) 0%, rgb(14 15 17 / 0%) 24%);
+}
+
+/* The contact moon rises from below the fold and carries the aurora. */
+.rising-moon {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: min(150vw, 1500px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: #07090f;
+}
+
+.rising-moon::after {
+  /* darkens the lower part so the text on top stays readable */
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(to bottom, transparent 18%, rgb(7 9 15 / 88%) 46%);
+}
+
+.aurora-curtain {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  /* Real aurora: bright green lower edge, fading up through teal into violet. */
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    var(--color-aurora-green) 16%,
+    var(--color-aurora-teal) 36%,
+    rgb(90 79 208 / 75%) 62%,
+    transparent 96%
+  );
+  filter: blur(20px);
+  /* Two ray patterns with unrelated periods so the streaks never look ruled,
+     cut by wide bands so the light gathers in curtains. */
+  mask-image:
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 45%) 0%,
+      #000 0.9%,
+      rgb(0 0 0 / 60%) 2.3%,
+      rgb(0 0 0 / 35%) 3.1%,
+      #000 4.4%,
+      rgb(0 0 0 / 50%) 6.2%,
+      #000 6.9%,
+      rgb(0 0 0 / 40%) 9.5%,
+      rgb(0 0 0 / 45%) 11.3%
+    ),
+    repeating-linear-gradient(90deg, #000 0%, rgb(0 0 0 / 55%) 1.7%, #000 2.9%, rgb(0 0 0 / 65%) 5.1%, #000 7.3%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0%,
+      #000 7%,
+      rgb(0 0 0 / 55%) 13%,
+      transparent 21%,
+      #000 29%,
+      rgb(0 0 0 / 30%) 37%,
+      transparent 50%
+    );
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  will-change: transform;
+}
+
+.aurora-curtain-a {
+  top: -6%;
+  height: 46%;
+  opacity: 0.9;
+  animation: aurora-drift-a 52s ease-in-out infinite alternate;
+}
+
+.aurora-curtain-b {
+  top: 4%;
+  height: 34%;
+  opacity: 0.55;
+  animation: aurora-drift-b 71s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) skew(-8deg, -2deg);
+  }
+
+  to {
+    transform: translate3d(24%, 3%, 0) skew(-3deg, -1deg);
+  }
+}
+
+@keyframes aurora-drift-b {
+  from {
+    transform: translate3d(22%, 0, 0) skew(5deg, 2deg);
+  }
+
+  to {
+    transform: translate3d(0, -4%, 0) skew(10deg, 1deg);
+  }
+}
+
+/* ---------- Ticker ---------- */
+
+.ticker {
+  width: max-content;
+  animation: ticker 38s linear infinite;
+}
+
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Services ---------- */
+
+.service-icon {
+  filter: invert(1);
+}
+
+/* ---------- Projects ---------- */
+
+.project-rail {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* line the first card up with the page gutter while letting cards bleed off the right edge */
+  padding-inline: 1.5rem;
+  scroll-padding-inline: 1.5rem;
+}
+
+.project-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.project-card {
+  flex: 0 0 min(82vw, 26rem);
+  scroll-snap-align: start;
+}
+
+/* Every card crops its photo to the same tall shape, so photos lose their sides, not their height. */
+.project-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-slate);
+  cursor: zoom-in;
+}
+
+/* A project whose photo has not arrived yet: the same card, set in type alone. */
+.project-frame-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border: 1px solid var(--color-line);
+  padding: 1.5rem;
+  cursor: default;
+}
+
+/* Held slightly zoomed in, so that hovering can ease back and show more of the photo
+   without the card or its neighbours moving. */
+.project-image {
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .project-frame:hover .project-image {
+    transform: scale(1);
+  }
+}
+
+.project-frame:focus-visible .project-image {
+  transform: scale(1);
+}
+
+@media (min-width: 640px) {
+  .project-rail {
+    padding-inline: 2.5rem;
+    scroll-padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .project-rail {
+    padding-inline: max(4rem, calc((100vw - 1480px) / 2));
+    scroll-padding-inline: max(4rem, calc((100vw - 1480px) / 2));
+  }
+}
+
+/* ---------- Overlay ---------- */
+
+/* Full-screen layer for a project's photo or a full testimonial. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--color-coal);
+  padding: 5.5rem 1.5rem 2rem;
+  color: var(--color-bone);
+  opacity: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition:
+    opacity 260ms ease,
+    overlay 260ms ease allow-discrete,
+    display 260ms ease allow-discrete;
+}
+
+.overlay[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .overlay[open] {
+    opacity: 0;
+  }
+}
+
+.overlay::backdrop {
+  background: transparent;
+}
+
+.overlay-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 1;
+  background: var(--color-coal);
+}
+
+/* The whole photo, as large as the screen allows, never cropped or stretched. */
+.overlay-photo {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  object-fit: contain;
+}
+
+@media (min-width: 1024px) {
+  .overlay {
+    padding: 5.5rem 4rem 3rem;
+  }
+
+  .overlay-close {
+    right: 4rem;
+  }
+
+  .overlay-photo {
+    max-height: calc(100dvh - 9rem);
+  }
+}
+
+/* ---------- Testimonials ---------- */
+
+/* A fixed number of lines, so every statement takes the same room whatever its length. */
+.testimonial-excerpt {
+  --lines: 9;
+  display: -webkit-box;
+  height: calc(var(--lines) * 1.45em);
+  overflow: hidden;
+  font-size: clamp(1.2rem, 2.1vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  line-clamp: var(--lines);
+}
+
+@media (min-width: 640px) {
+  .testimonial-excerpt {
+    --lines: 6;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+.mobile-menu {
+  background: var(--color-coal);
+  overflow-y: auto;
+}
+
+/* The menu button is for phones only (.icon-button sets its own display, so this is done here). */
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Long stacks of photos become a sideways swipe, with the next one peeking in. */
+  .swipe-rail {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1.5rem;
+    overflow-x: auto;
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .swipe-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swipe-rail > * {
+    flex: 0 0 82vw;
+    scroll-snap-align: start;
+  }
+
+  /* Every slide the same shape, so the rail keeps one height. */
+  .gallery-rail > *,
+  .store-image {
+    aspect-ratio: 4 / 5;
+    flex: none;
+  }
+
+  .gallery-rail > * {
+    flex: 0 0 82vw;
+  }
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .aurora-curtain,
+  .ticker {
+    animation: none;
+  }
+
+  .project-image,
+  .overlay {
+    transition: none;
+  }
+
+  /* No load intro: everything is in place from the start. */
+  .site-logo,
+  .hero-photo,
+  .hero-scrim,
+  .intro-item,
+  .site-nav,
+  .menu-toggle {
+    animation: none;
   }
 }
