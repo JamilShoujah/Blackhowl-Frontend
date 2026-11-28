@@ -1,0 +1,229 @@
+/*
+  Black Howl motion: the tokens and the shared moves.
+
+  Four verbs, once each, quick to start and soft to land: headline LINES rise out of a mask, a
+  CURTAIN parts over a photo, a RULE draws and what hangs under it rises, and everything else
+  simply RISEs. SWAP is the helper for content that is replaced in place.
+
+  How a reveal works: the markup says data-reveal='<kind>'. components/site/Motion.tsx sets
+  data-seen='no' on what the visitor has not reached yet, and data-seen='yes' when it arrives.
+  Hidden states exist only under [data-seen='no'] and transitions only under [data-seen='yes'],
+  so hiding is instant and only the reveal moves. With no script, or with reduced motion,
+  nothing is ever marked, so nothing is ever hidden.
+
+  This file is plain CSS and loads after globals.css (see app/layout.tsx). Each part of the page
+  adds its own moves in the file beside this one.
+*/
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1); /* anything that arrives or settles (today's .project-image curve) */
+  --ease-cross: cubic-bezier(0.4, 0, 0.1, 1); /* curtains: 10% open by 155ms, half by 280ms, soft landing */
+  --t-press: 100ms; /* finger or pointer down */
+  --t-hover: 180ms; /* colour changes (the existing value) */
+  --t-exit: 240ms; /* anything leaving: overlay, menu */
+  --t-fade: 400ms; /* opacity of a block arriving: readable first, settled after */
+  --t-ui: 450ms; /* header dock, overlay arriving, release after a press, a step in a series */
+  --t-rule: 600ms; /* a hairline drawing */
+  --t-swap: 700ms; /* first arrival of swapped content; a page photo fading in once loaded */
+  --t-rise: 800ms; /* headline lines and the settle of a text block */
+  --t-curtain: 900ms; /* photo curtains */
+  --t-settle: 1400ms; /* a photo easing out of its zoom behind the curtain */
+  --step: 90ms; /* stagger between neighbours */
+  --lift: 1rem; /* rise distance (the intro keeps its own 1.75rem keyframe) */
+  --shift: 1.25rem; /* sideways arrival in a series */
+  --line-drop: 120%; /* a headline line parked below its mask */
+  --zoom: 1.08; /* photo scale behind a closed curtain */
+  --press: 0.96; /* button scale under a finger (icon buttons use 0.94) */
+}
+
+/* Two stagger numbers, never mixed up. --i is written by hand in the markup. --order is written
+   by Motion and is the place within the batch that arrived together (0 to 3). */
+
+/* ---------- LINES: a headline's lines rise out of a mask (Headline.tsx) ---------- */
+
+/* Each word is its own mask, so the text still wraps freely. Motion numbers the lines (--line)
+   at the moment of the reveal. The mask is a little larger than the word, so that overshoot
+   and the edges of heavy capitals are never cut. */
+.word {
+  display: inline-block;
+  clip-path: inset(-0.12em -0.06em);
+}
+
+.word > span {
+  display: inline-block;
+}
+
+[data-reveal='lines'][data-seen='no'] .word > span {
+  translate: 0 var(--line-drop);
+}
+
+[data-reveal='lines'][data-seen='yes'] .word > span {
+  transition: translate var(--t-rise) var(--ease-arrive) calc((var(--order, 0) + var(--line, 0)) * var(--step));
+}
+
+/* ---------- RISE: the quiet one, for paragraphs, captions and columns ---------- */
+
+[data-reveal='rise'][data-seen='no'] {
+  opacity: 0;
+  translate: 0 var(--lift);
+}
+
+/* Opacity leads so the words can be read at once; the settle carries on underneath. */
+[data-reveal='rise'][data-seen='yes'] {
+  transition:
+    opacity var(--t-fade) ease-out,
+    translate var(--t-rise) var(--ease-arrive);
+  transition-delay: calc(var(--order, 0) * var(--step));
+}
+
+/* ---------- CURTAIN: two panels part from the centre of a photo frame ---------- */
+
+/* For a frame that is already position: relative and overflow: hidden, with the photo as its
+   direct child. The panels are two flat rectangles, so the photo underneath is never repainted
+   while they move. The curtain is the colour of the wall behind the photo. */
+.section-raised {
+  --wall: var(--color-slate);
+}
+
+[data-reveal='curtain'][data-seen]::before,
+[data-reveal='curtain'][data-seen]::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 50.5%;
+  background: var(--wall, var(--color-coal));
+  pointer-events: none;
+}
+
+[data-reveal='curtain'][data-seen]::before {
+  left: 0;
+  transform-origin: left;
+}
+
+[data-reveal='curtain'][data-seen]::after {
+  right: 0;
+  transform-origin: right;
+}
+
+[data-reveal='curtain'][data-seen='yes']::before,
+[data-reveal='curtain'][data-seen='yes']::after {
+  transform: scaleX(0);
+  transition: transform var(--t-curtain) var(--ease-cross) calc(var(--order, 0) * var(--step));
+}
+
+[data-reveal='curtain'][data-seen='no'] > img {
+  scale: var(--zoom);
+}
+
+/* transform is restated so a project photo keeps its hover ease: this list replaces .project-image's. */
+[data-reveal='curtain'][data-seen='yes'] > img {
+  transition:
+    scale var(--t-settle) var(--ease-arrive) calc(var(--order, 0) * var(--step)),
+    transform 900ms var(--ease-arrive);
+}
+
+/* ---------- RULE: a hairline draws, then what hangs under it rises ---------- */
+
+/* For an element with the .rule class. The drawn line stands in for its top border. The line
+   lands first; its children follow, 90ms apart. Not for a host with overflow: hidden: the line
+   sits on the border and would be cut off. */
+[data-reveal='rule'][data-seen] {
+  position: relative;
+  border-top-color: transparent;
+}
+
+[data-reveal='rule'][data-seen]::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: left;
+}
+
+[data-reveal='rule'][data-seen='no']::before {
+  transform: scaleX(0);
+}
+
+[data-reveal='rule'][data-seen='yes']::before {
+  transition: transform var(--t-rule) var(--ease-arrive) calc(var(--order, 0) * var(--step));
+}
+
+[data-reveal='rule'][data-seen='no'] > * {
+  opacity: 0;
+  translate: 0 var(--lift);
+}
+
+[data-reveal='rule'][data-seen='yes'] > * {
+  transition:
+    opacity var(--t-fade) ease-out,
+    translate var(--t-rise) var(--ease-arrive);
+  transition-delay: calc(120ms + (var(--order, 0) + var(--k, 0)) * var(--step));
+}
+
+[data-reveal='rule'] > :nth-child(2) {
+  --k: 1;
+}
+
+[data-reveal='rule'] > :nth-child(3) {
+  --k: 2;
+}
+
+/* ---------- SWAP: content replaced in place ---------- */
+
+/* Plays once whenever the element appears: a keyed remount, or its dialog opening. No exit: the
+   old content is simply cut. --dir 0 (first arrival): each piece rises, one after another.
+   --dir 1 or -1 (a step in a series): everything arrives together from that side, quicker, so
+   fast stepping never strobes. The element must be a block or inline-block box. Because it is
+   an animation, it can never leave content hidden. */
+.swap-in {
+  --moved: calc(var(--dir, 0) * var(--dir, 0)); /* 0 on first arrival, 1 on a step either way */
+  animation: swap-in var(--ease-arrive) backwards;
+  animation-duration: calc(var(--t-swap) - var(--moved) * 250ms);
+  animation-delay: calc((1 - var(--moved)) * (120ms + var(--i, 0) * var(--step)));
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, 0) * var(--shift)) calc((1 - var(--dir, 0) * var(--dir, 0)) * var(--lift));
+  }
+}
+
+/* ---------- Photos fade in once they have loaded ---------- */
+
+/* Motion marks page photos that are below the screen and still loading; a component may mark
+   a photo that only exists after a click. An animation, not a transition, so it cannot collide
+   with a photo's own transition. */
+img[data-loaded='no'] {
+  opacity: 0;
+}
+
+img[data-loaded='yes'] {
+  animation: intro-fade var(--t-swap) ease; /* keyframes already in globals.css */
+}
+
+/* ---------- Looping decoration rests while it is off screen ---------- */
+
+/* Put data-live='' on the host; Motion writes on or off as it enters and leaves the screen. */
+[data-live='off'],
+[data-live='off'] * {
+  animation-play-state: paused;
+}
+
+/* ---------- Motion preferences ---------- */
+
+/* Reveals need nothing here: Motion never marks anything under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .swap-in {
+    animation: none;
+  }
+
+  /* The one fade that stays: a lightbox photo must not pop in half-loaded. */
+  img[data-loaded='yes'] {
+    animation-duration: 200ms;
+  }
+}

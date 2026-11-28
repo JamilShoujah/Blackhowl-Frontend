@@ -1,0 +1,319 @@
+/* Hero and header: the intro's hand-off, the header's plate and dock, the phone menu, the ticker. Plain CSS; movement only inside prefers-reduced-motion: no-preference. */
+
+/*
+  How this file is laid out: where each thing rests comes first, as plain rules. Everything
+  that makes something travel (every transition and animation) is gathered in the one block at
+  the end, which only applies when the visitor has not asked for less motion. So with reduced
+  motion every state below simply switches at once, and nothing here ever has to be undone.
+*/
+
+/* ---------- Hero headline ---------- */
+
+/* Each line of the headline sits in a mask and rises out of it during the load intro. The mask
+   is open far to either side, so the wide wordmark is never cut, and a little above and below
+   for the edges of the heavy capitals. */
+.hero-mask {
+  clip-path: inset(-0.12em -50vw);
+}
+
+/* A line starts parked below its mask. No fade: the mask does the hiding. */
+@keyframes intro-line {
+  from {
+    translate: 0 var(--line-drop);
+  }
+}
+
+/* ---------- Header: plate and dock ---------- */
+
+/* The header keeps its tall padding always, so its box is taller than the strip you see once
+   it has docked. The box lets taps through to the page; only its own parts take them. */
+.site-header {
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+/* The solid state is a plate behind the docked strip, dissolved in as one thing, blur
+   included. 4.5rem tall, the same as the scroll margin under section headings. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 4.5rem;
+  border-bottom: 1px solid var(--color-line);
+  background: rgb(14 15 17 / 84%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* While it shows, the plate takes taps: otherwise a missed tap on the bar would land on a card
+   or a link hidden underneath it. */
+.site-header-solid::before {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Docked: the logo shrinks to 3.5rem on the same left edge, and it, the links and the menu
+   button ride up to the middle of the strip. Only scale and translate change, so nothing on
+   the page is laid out again. (The logo's own transform belongs to the load intro.) */
+.site-header-docked .site-logo {
+  scale: 0.875;
+  translate: -0.25rem -0.75rem;
+}
+
+.site-header-docked .site-header-tools {
+  translate: 0 -0.75rem;
+}
+
+@media (min-width: 640px) {
+  .site-header-docked .site-logo {
+    scale: 0.5833;
+    translate: -1.25rem -2.25rem;
+  }
+
+  .site-header-docked .site-header-tools {
+    translate: 0 -2.25rem;
+  }
+}
+
+/* Short screens: the logo is 3.5rem already, so it only rides up. Kept after the width rule
+   above, which it has to override. */
+@media (max-height: 480px) {
+  .site-header-docked .site-logo {
+    scale: 1;
+    translate: 0 -0.5rem;
+  }
+
+  .site-header-docked .site-header-tools {
+    translate: 0 -0.5rem;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 640px) {
+  .site-header-docked .site-logo,
+  .site-header-docked .site-header-tools {
+    translate: 0 -1rem;
+  }
+}
+
+/* Pressed: a section link turns green (its hover colour never shows on a touch screen) and
+   the logo dims. */
+.site-nav a:not(.button):active {
+  color: var(--color-aurora-green);
+}
+
+.site-logo:active {
+  opacity: 0.7;
+}
+
+/* ---------- Phone menu ---------- */
+
+/* Always in the page, hidden until opened (Header also makes it inert while closed). */
+.mobile-menu {
+  visibility: hidden;
+  opacity: 0;
+  overscroll-behavior: contain;
+}
+
+.mobile-menu[data-open] {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Each section name waits below its mask (.word, from base.css). */
+.mobile-menu .word > span {
+  translate: 0 var(--line-drop);
+}
+
+.mobile-menu[data-open] .word > span {
+  translate: none;
+}
+
+/* The hairline over each name is drawn, so it stands in for the row's top border. */
+.mobile-menu li {
+  position: relative;
+  border-top-color: transparent;
+}
+
+.mobile-menu li::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--color-line);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.mobile-menu[data-open] li::before {
+  transform: none;
+}
+
+/* The button at the foot is wrapped, so that its fade does not replace its own press timing. */
+.menu-cta {
+  opacity: 0;
+}
+
+.mobile-menu[data-open] .menu-cta {
+  opacity: 1;
+}
+
+.mobile-menu a:not(.button):active {
+  color: var(--color-aurora-green);
+}
+
+/* The menu button holds both icons, one on top of the other; the open state shows the cross. */
+.menu-icon {
+  display: grid;
+}
+
+.menu-icon > svg {
+  grid-area: 1 / 1;
+}
+
+.menu-icon > svg:last-child {
+  opacity: 0;
+}
+
+[aria-expanded='true'] .menu-icon > svg:first-child {
+  opacity: 0;
+}
+
+[aria-expanded='true'] .menu-icon > svg:last-child {
+  opacity: 1;
+}
+
+/* ---------- Ticker ---------- */
+
+/* The band's two hairlines are drawn just inside its edges rather than as borders, because
+   the band clips whatever sits on its border. On first arrival they draw across and the words
+   fade up after them. Motion only ever marks the band when motion is welcome, so these rules
+   need no motion check of their own. */
+.ticker-band {
+  position: relative;
+}
+
+.ticker-band::before,
+.ticker-band::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: left;
+}
+
+.ticker-band::before {
+  top: 0;
+}
+
+.ticker-band::after {
+  bottom: 0;
+}
+
+.ticker-band[data-seen='no']::before,
+.ticker-band[data-seen='no']::after {
+  transform: scaleX(0);
+}
+
+.ticker-band[data-seen='no'] .ticker {
+  opacity: 0;
+}
+
+.ticker-band[data-seen='yes']::before {
+  transition: transform var(--t-rule) var(--ease-arrive);
+}
+
+.ticker-band[data-seen='yes']::after {
+  transition: transform var(--t-rule) var(--ease-arrive) var(--step);
+}
+
+.ticker-band[data-seen='yes'] .ticker {
+  transition: opacity var(--t-rise) ease 120ms;
+}
+
+/* ---------- Everything that moves ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero headline: only the keyframes, the length and the curve change. The delay, the fill
+     and the skip rule still come from .intro-item in globals.css. */
+  .intro-line {
+    animation-name: intro-line;
+    animation-duration: 1100ms;
+    animation-timing-function: var(--ease-arrive);
+  }
+
+  /* The plate fades; it only stops being there (and stops taking taps) once it has gone. */
+  .site-header::before {
+    transition:
+      opacity var(--t-ui) ease,
+      visibility 0s var(--t-ui);
+  }
+
+  .site-header-solid::before {
+    transition-delay: 0s;
+  }
+
+  /* The dock, and the logo's quick dim under a press. */
+  .site-logo {
+    transition:
+      scale var(--t-ui) var(--ease-arrive),
+      translate var(--t-ui) var(--ease-arrive),
+      opacity var(--t-press) ease;
+  }
+
+  .site-header-tools {
+    transition: translate var(--t-ui) var(--ease-arrive);
+  }
+
+  /* The menu is opened again and again, so it is quicker than a first arrival: these timings
+     are its own, on purpose. Opening, in order: the coal fades in, the hairlines draw 60ms
+     apart, each name rises just behind its line, and the button fades in last. Closing is one
+     fade: the 0s moves wait out that fade and only then put the pieces back, so every opening
+     plays from the start. */
+  .mobile-menu {
+    transition:
+      opacity var(--t-exit) ease,
+      visibility 0s var(--t-exit);
+  }
+
+  .mobile-menu[data-open] {
+    transition: opacity 300ms ease;
+  }
+
+  .mobile-menu .word > span {
+    transition: translate 0s var(--t-exit);
+  }
+
+  .mobile-menu[data-open] .word > span {
+    transition: translate 600ms var(--ease-arrive) calc(60ms + var(--i) * 60ms);
+  }
+
+  .mobile-menu li::before {
+    transition: transform 0s var(--t-exit);
+  }
+
+  .mobile-menu[data-open] li::before {
+    transition: transform 500ms var(--ease-arrive) calc(var(--i) * 60ms);
+  }
+
+  .menu-cta {
+    transition: opacity 0s var(--t-exit);
+  }
+
+  .mobile-menu[data-open] .menu-cta {
+    transition: opacity 300ms ease 200ms;
+  }
+
+  /* A plain cross-fade, no turn. Written as "> svg" so that it out-ranks the arrow lean that
+     globals.css gives to every svg inside an icon button. */
+  .menu-icon > svg {
+    transition: opacity var(--t-hover) ease;
+  }
+}

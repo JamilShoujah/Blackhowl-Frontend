@@ -42,12 +42,17 @@ const Hero = () => (
     <FestivalLights />
 
     <div className="relative z-10 mt-auto">
+      {/* Each line sits in a mask and rises out of it from its own baseline. */}
       <h1 className="display">
-        <span className="intro-item display-md block text-bone/80" style={step(0)}>
-          Welcome to
+        <span className="hero-mask display-md block">
+          <span className="intro-item intro-line block text-bone/80" style={step(0)}>
+            Welcome to
+          </span>
         </span>
-        <span className="intro-item display-hero mt-1 block sm:mt-3" style={step(1)}>
-          Black Howl
+        <span className="hero-mask display-hero mt-1 block sm:mt-3">
+          <span className="intro-item intro-line block" style={step(1)}>
+            Black Howl
+          </span>
         </span>
       </h1>
 

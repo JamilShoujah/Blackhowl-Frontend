@@ -1,0 +1,119 @@
+/* Projects and the lightbox. Plain CSS; movement only inside prefers-reduced-motion: no-preference. */
+
+/* ---------- Rail ---------- */
+
+/* A pressed card dims: the touch answer to the desktop hover. A dim and not a zoom, because the
+   photo is also what a finger swipes, and it must not move as a swipe starts. Buttons only: a
+   card still waiting for its photo (.project-frame-empty) opens nothing, so it must not answer. */
+button.project-frame:active {
+  opacity: 0.8;
+}
+
+/* The usual ring, 4px out, is cut off by the rail's top edge, and a ring inside the frame is
+   painted under the photo. So: flush against the frame, with 2px of room above it in the rail. */
+.project-rail {
+  padding-top: 2px;
+}
+
+.project-frame:focus-visible {
+  outline-offset: 0;
+}
+
+/* ---------- Overlay: fade in and out ---------- */
+
+/* A sideways arrival inside (SWAP) must never give the layer a sideways scroll. */
+.overlay {
+  overflow-x: hidden;
+}
+
+/* Overlay.tsx sets data-closing, waits for this fade, then closes the dialog. */
+.overlay[data-closing] {
+  opacity: 0;
+}
+
+/* ---------- Lightbox ---------- */
+
+/* Previous, next and the counter: fixed in the top band beside the close button (the overlay's
+   top padding keeps that band clear), so they never move as projects change. Placed with
+   padding, not top and left, so the row fills its corner of the band: a tap that just misses an
+   arrow lands on the row, not on the layer behind it, where it would close the lightbox. */
+.overlay-steps {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 1.25rem 0 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Coal behind each, so a long project scrolls under them cleanly. Kept at this weight on
+   purpose: anything heavier would beat the arrows' hover and press fills and hide the glyph. */
+.overlay-steps > * {
+  background: var(--color-coal);
+}
+
+.overlay-steps p {
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+}
+
+/* A photo's place, held and shown as a faint plate before the file arrives, so the text under
+   it never jumps. As large as the screen allows, never larger than the photo itself. */
+.overlay-frame {
+  flex: none;
+  width: min(100%, calc(68dvh * var(--ratio)), calc(var(--w) * 1px));
+  aspect-ratio: var(--ratio);
+  background: rgb(243 244 241 / 5%);
+}
+
+.overlay-frame > .overlay-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 1024px) {
+  .overlay-steps {
+    padding-left: 4rem;
+  }
+
+  .overlay-frame {
+    width: min(100%, calc((100dvh - 9rem) * var(--ratio)), calc(var(--w) * 1px));
+  }
+}
+
+/* ---------- Movement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Fast down, slow back up, like every other press. */
+  .project-frame {
+    transition: opacity var(--t-ui) ease;
+  }
+
+  button.project-frame:active {
+    transition-duration: var(--t-press);
+  }
+
+  /* Out: a transition, so it starts from wherever the layer is. */
+  .overlay {
+    transition: opacity var(--t-exit) ease;
+  }
+
+  /* In: a keyframe on [open], which plays in every browser each time the dialog is shown. */
+  .overlay[open] {
+    animation: intro-fade var(--t-ui) ease backwards; /* keyframes in globals.css */
+  }
+
+  /* Must stay below .overlay[open] (same weight): closing early drops the fade in. */
+  .overlay[data-closing] {
+    animation: none;
+  }
+
+  /* A lightbox photo fades into its plate a little quicker than a page photo. In this block so
+     the 200ms that reduced motion gets (base.css) still applies there. */
+  .overlay-photo[data-loaded='yes'] {
+    animation-duration: var(--t-ui);
+  }
+}

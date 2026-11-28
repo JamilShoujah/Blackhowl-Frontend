@@ -7,8 +7,16 @@ const Ticker = () => {
     </span>
   ));
 
+  // The band's two hairlines are drawn in CSS (app/motion/hero-header.css) so they can draw
+  // across as it first scrolls into view; the transparent borders only keep its height.
+  // data-live lets the marquee rest while it is off screen.
   return (
-    <div aria-hidden="true" className="overflow-hidden border-y border-line py-5 sm:py-6">
+    <div
+      aria-hidden="true"
+      data-reveal="ticker"
+      data-live=""
+      className="ticker-band overflow-hidden border-y border-transparent py-5 sm:py-6"
+    >
       <div className="display ticker flex text-[clamp(2.4rem,5vw,5rem)] text-bone/30">
         <div className="flex">{run}</div>
         <div className="flex">{run}</div>

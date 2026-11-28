@@ -29,8 +29,12 @@
 
 html {
   background: var(--color-coal);
-  overscroll-behavior-y: none;
+  /* a dark page for the browser's own parts too (scrollbars, form controls) */
+  color-scheme: dark;
   scroll-behavior: smooth;
+  /* room for the scrollbar is kept while the menu or lightbox locks scrolling, so the page
+     does not shift sideways */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -38,12 +42,13 @@ body {
   background: var(--color-coal);
   color: var(--color-bone);
   font-family: var(--font-sans);
-  overscroll-behavior-y: none;
 }
 
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+  /* quick repeat taps (the arrows) never zoom the page; pinch still does */
+  touch-action: manipulation;
 }
 
 a:focus-visible,
@@ -132,7 +137,10 @@ footer[id] {
   }
 }
 
-/* ---------- Controls ---------- */
+/* ---------- Controls ----------
+
+   Every control answers a press: fast down, slow back up. The timings and curves are the
+   tokens in app/motion/base.css. */
 
 .button {
   display: inline-flex;
@@ -149,7 +157,11 @@ footer[id] {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: background-color 180ms ease;
+  transition:
+    background-color var(--t-hover) ease,
+    border-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    transform var(--t-ui) var(--ease-arrive);
 }
 
 /* Hover styles only where there is a real pointer; on touch screens they stick after a tap. */
@@ -157,6 +169,13 @@ footer[id] {
   .button:hover {
     background: var(--color-aurora-green);
   }
+}
+
+/* Pressed, on any screen: the button takes the colour and gives a little under the finger. */
+.button:active {
+  background: var(--color-aurora-green);
+  transform: scale(var(--press));
+  transition-duration: var(--t-press);
 }
 
 /* The second choice beside a primary button. */
@@ -172,6 +191,13 @@ footer[id] {
     background: var(--color-bone);
     color: var(--color-coal);
   }
+}
+
+/* A pressed quiet button fills with bone, not green. Kept below .button:active so it wins. */
+.button-quiet:active {
+  border-color: var(--color-bone);
+  background: var(--color-bone);
+  color: var(--color-coal);
 }
 
 .button-small {
@@ -190,9 +216,11 @@ footer[id] {
   border-radius: 999px;
   color: var(--color-bone);
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
+    background-color var(--t-hover) ease,
+    border-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    opacity var(--t-hover) ease,
+    transform var(--t-ui) var(--ease-arrive);
 }
 
 @media (hover: hover) {
@@ -203,40 +231,79 @@ footer[id] {
   }
 }
 
+.icon-button:active {
+  background: var(--color-bone);
+  border-color: var(--color-bone);
+  color: var(--color-coal);
+  transform: scale(0.94);
+  transition-duration: var(--t-press);
+}
+
+/* An arrow at the end of its rail: dimmed and out of reach of the pointer. aria-disabled, not
+   disabled, so the keyboard does not lose its place. */
+.icon-button[aria-disabled='true'] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* An arrow leans the way it points, on press and under a pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .icon-button svg {
+    transition: transform var(--t-ui) var(--ease-arrive);
+  }
+
+  .icon-button:active .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+
+  .icon-button:active .lucide-arrow-left {
+    transform: translateX(-3px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .icon-button:hover .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+
+  .icon-button:hover .lucide-arrow-left {
+    transform: translateX(-3px);
+  }
+}
+
 .text-link {
   text-decoration: underline;
   text-decoration-color: rgb(243 244 241 / 35%);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
-  transition: text-decoration-color 180ms ease;
+  transition:
+    color var(--t-hover) ease,
+    text-decoration-color var(--t-hover) ease;
 }
 
-.text-link:hover {
+@media (hover: hover) {
+  .text-link:hover {
+    text-decoration-color: var(--color-aurora-green);
+  }
+}
+
+/* The words turn green too: a 1px underline alone is hidden under a fingertip. */
+.text-link:active {
+  color: var(--color-aurora-green);
   text-decoration-color: var(--color-aurora-green);
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header ----------
 
-.site-header {
-  border-bottom: 1px solid transparent;
-  transition:
-    background-color 300ms ease,
-    padding 300ms ease,
-    border-color 300ms ease;
-}
-
-.site-header-solid {
-  background-color: rgb(14 15 17 / 84%);
-  border-bottom-color: var(--color-line);
-  backdrop-filter: blur(14px);
-}
+   The header's solid plate and its dock are in app/motion/hero-header.css. */
 
 /* ---------- Load intro ----------
 
    When the page loads, the logo opens as a large moon in the middle of a dark screen. After a
    beat it glides to its place in the header, shedding the moon photograph and gaining its
    wordmark, while the stage photo, the headline and the navigation arrive in turn. About
-   three seconds, once per visit, and any scroll, tap or key press ends it at once (Header).
+   three seconds, once per visit, and any scroll, tap or key press hurries it to its end
+   rather than cutting it (Header).
 
    It is all CSS, so it needs no script to run and the page never waits on one. --intro is the
    logo's progress: 0 is the moon, 1 is the logo at rest. Scrolling plays no part in it. */
@@ -272,17 +339,12 @@ footer[id] {
   transform-origin: center;
   /* a soft halo while it is a moon, gone by the time it is a logo */
   filter: drop-shadow(0 0 calc(var(--away) * 7px) rgb(243 244 241 / 55%));
-  transition:
-    width 300ms ease,
-    height 300ms ease;
+  /* moon-rise fills backwards only: once it has finished it lets go of translate and opacity,
+     which the header's dock and the logo's press state then use */
   animation:
-    moon-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    moon-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
     moon-to-logo 1200ms cubic-bezier(0.7, 0, 0.2, 1) 1200ms both;
   will-change: transform;
-}
-
-.site-logo-compact {
-  --logo-size: 3.5rem;
 }
 
 @media (min-width: 640px) {
@@ -291,10 +353,6 @@ footer[id] {
     --logo-cx: calc(2.5rem + var(--logo-size) / 2);
     --logo-cy: calc(1.5rem + var(--logo-size) / 2);
     --moon-scale: 4.6;
-  }
-
-  .site-logo-compact {
-    --logo-size: 3.5rem;
   }
 }
 
@@ -397,9 +455,10 @@ footer[id] {
   position: absolute;
   top: -18%;
   left: var(--x);
-  width: 120vmax;
+  /* just wide enough for the wedge of light (68vmax across at the foot), so there is less to blur */
+  width: 72vmax;
   height: 160vmax;
-  margin-left: -60vmax;
+  margin-left: -36vmax;
   background: conic-gradient(
     from 168deg at 50% 0%,
     transparent 0deg,
@@ -522,13 +581,10 @@ html[data-intro='skip'] .menu-toggle {
   mix-blend-mode: screen;
 }
 
-/* Page photos in black and white; the project lightbox keeps the original colour. */
+/* Page photos are black and white, the lightbox included. To show lightbox photos in colour,
+   add .overlay-photo to the :not() list. */
 main img:not(.hero-photo, .service-icon) {
   filter: grayscale(1);
-}
-
-main dialog img {
-  filter: none;
 }
 
 /* Soft colour washes over the lights. The "color" blend keeps the photo's own brightness, so
@@ -596,6 +652,10 @@ main dialog img {
   display: flex;
   gap: 1.25rem;
   overflow-x: auto;
+  /* captions rise inside the rail as they arrive and must not give it an up-and-down scroll */
+  overflow-y: hidden;
+  /* a sideways swipe at the rail's end stays in the rail, and never becomes the browser's Back */
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   /* line the first card up with the page gutter while letting cards bleed off the right edge */
@@ -638,7 +698,7 @@ main dialog img {
 .project-image {
   object-fit: cover;
   transform: scale(1.14);
-  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 900ms var(--ease-arrive);
 }
 
 @media (hover: hover) {
@@ -667,7 +727,8 @@ main dialog img {
 
 /* ---------- Overlay ---------- */
 
-/* Full-screen layer for a project's photo or a full testimonial. */
+/* Full-screen layer for a project's photo or a full testimonial. Its fade in and out is in
+   app/motion/projects.css. */
 .overlay {
   position: fixed;
   inset: 0;
@@ -680,23 +741,8 @@ main dialog img {
   background: var(--color-coal);
   padding: 5.5rem 1.5rem 2rem;
   color: var(--color-bone);
-  opacity: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  transition:
-    opacity 260ms ease,
-    overlay 260ms ease allow-discrete,
-    display 260ms ease allow-discrete;
-}
-
-.overlay[open] {
-  opacity: 1;
-}
-
-@starting-style {
-  .overlay[open] {
-    opacity: 0;
-  }
 }
 
 .overlay::backdrop {
@@ -711,12 +757,8 @@ main dialog img {
   background: var(--color-coal);
 }
 
-/* The whole photo, as large as the screen allows, never cropped or stretched. */
+/* Never cropped or stretched. How large it gets is set on .overlay-frame in app/motion/projects.css. */
 .overlay-photo {
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: 68dvh;
   object-fit: contain;
 }
 
@@ -727,10 +769,6 @@ main dialog img {
 
   .overlay-close {
     right: 4rem;
-  }
-
-  .overlay-photo {
-    max-height: calc(100dvh - 9rem);
   }
 }
 
@@ -777,6 +815,9 @@ main dialog img {
     gap: 0.75rem;
     margin-inline: -1.5rem;
     overflow-x: auto;
+    /* as on the project rail: no up-and-down scroll, and a swipe at the end stays in the rail */
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
     padding-inline: 1.5rem;
     scroll-padding-inline: 1.5rem;
     scroll-snap-type: x mandatory;
@@ -812,14 +853,24 @@ main dialog img {
   }
 
   .ticker,
-  .club-lights .soft-beam,
   .club-lights .bokeh {
     animation: none;
   }
 
-  .project-image,
-  .overlay {
+  /* Held still rather than removed: a beam's slant lives in its keyframes, so without the
+     animation all four would hang straight down. */
+  .club-lights .soft-beam {
+    animation-play-state: paused;
+  }
+
+  .project-image {
     transition: none;
+  }
+
+  /* A press still changes colour, but nothing shrinks. */
+  .button:active,
+  .icon-button:active {
+    transform: none;
   }
 
   .festival-lights {
