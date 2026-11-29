@@ -19,13 +19,16 @@ const About = () => (
               On the road since {firstYear}, from Beirut and Byblos to Al Ain, Sydney and Tokyo.
             </p>
           </div>
-          {/* The faint plate is what the curtain opens onto while a photo is still loading. */}
+          {/* The faint plate is what the curtain opens onto while a photo is still loading.
+              Both photos here are "-no-logo" copies: the originals have the logo printed into
+              their bottom right corner, where a frame cuts it in half. This one is narrower than
+              its frame, so it gives up sky (object-bottom), not the feet of the people in it. */}
           <div data-reveal="curtain" className="relative aspect-[3/2] overflow-hidden bg-bone/5 lg:mt-auto">
             <Image
-              src="/media/blackhowl/byblos-crew-day.jpg"
+              src="/media/blackhowl/byblos-crew-day-no-logo.jpg"
               alt="Black Howl crew in the stands above a festival site by the sea"
               fill
-              className="object-cover"
+              className="object-cover object-bottom"
               sizes="(max-width: 1024px) 100vw, 40vw"
             />
           </div>
@@ -34,7 +37,7 @@ const About = () => (
         <div className="lg:col-span-7">
           <div data-reveal="curtain" className="relative aspect-[4/3] overflow-hidden bg-bone/5">
             <Image
-              src="/media/blackhowl/crew-backstage-arena.jpg"
+              src="/media/blackhowl/crew-backstage-arena-no-logo.jpg"
               alt="Black Howl crew on stage in an arena before a show"
               fill
               className="object-cover"
