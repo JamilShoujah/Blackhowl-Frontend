@@ -727,18 +727,17 @@ main img:not(.hero-photo) {
 
 /* ---------- Projects ---------- */
 
+/* The rail scrolls sideways; the list inside it is one long row, and it is the list that drifts
+   (components/site/Projects.tsx). No scroll snapping: the drift hands the rail over between
+   cards, and a snap would jerk it to the nearest one. */
 .project-rail {
-  display: flex;
-  gap: 1.25rem;
   overflow-x: auto;
   /* captions rise inside the rail as they arrive and must not give it an up-and-down scroll */
   overflow-y: hidden;
   /* a sideways swipe at the rail's end stays in the rail, and never becomes the browser's Back */
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  /* line the first card up with the page gutter while letting cards bleed off the right edge */
-  padding-inline: 1.5rem;
+  /* a card the keyboard reaches is scrolled clear of the edge, onto the page gutter */
   scroll-padding-inline: 1.5rem;
 }
 
@@ -746,9 +745,19 @@ main img:not(.hero-photo) {
   display: none;
 }
 
+.project-track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  /* line the first card up with the page gutter while letting cards bleed off the right edge */
+  padding-inline: 1.5rem;
+}
+
 .project-card {
-  flex: 0 0 min(82vw, 26rem);
-  scroll-snap-align: start;
+  /* 30rem where the screen is tall enough to show the photo and its caption together under the
+     header (13rem: header plus caption; 0.8: the photo is 4:5), never under 26rem; a phone's
+     82vw is smaller than both */
+  flex: 0 0 min(82vw, 30rem, max(26rem, (100svh - 13rem) * 0.8));
 }
 
 /* Every card crops its photo to the same tall shape, so photos lose their sides, not their height. */
@@ -792,15 +801,21 @@ main img:not(.hero-photo) {
 
 @media (min-width: 640px) {
   .project-rail {
-    padding-inline: 2.5rem;
     scroll-padding-inline: 2.5rem;
+  }
+
+  .project-track {
+    padding-inline: 2.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .project-rail {
-    padding-inline: max(4rem, calc((100vw - 1480px) / 2));
     scroll-padding-inline: max(4rem, calc((100vw - 1480px) / 2));
+  }
+
+  .project-track {
+    padding-inline: max(4rem, calc((100vw - 1480px) / 2));
   }
 }
 

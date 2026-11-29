@@ -19,6 +19,13 @@ button.project-frame:active {
   outline-offset: 0;
 }
 
+/* The rail only moves by itself without reduced motion, so only then is there anything to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .rail-stop {
+    display: none;
+  }
+}
+
 /* ---------- Overlay: fade in and out ---------- */
 
 /* A sideways arrival inside (SWAP) must never give the layer a sideways scroll. */
