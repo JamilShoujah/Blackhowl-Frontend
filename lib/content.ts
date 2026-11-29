@@ -74,13 +74,14 @@ export const projects: Project[] = [
   },
   {
     name: 'Esports World Cup',
-    year: '2024-2025',
+    year: '2024-2026',
     role: 'Talent & Player Management',
     image: '/media/placeholder/p05.jpg',
     width: 1200,
     height: 1600,
     focus: 'center',
   },
+  { name: 'Esports Nations Cup', year: '2027', role: 'Talent & Player Management' },
   {
     name: 'Marvels of Saudi (Sydney and Tokyo)',
     year: '2024-2025',
