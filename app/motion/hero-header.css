@@ -21,6 +21,10 @@
   from {
     translate: 0 var(--line-drop);
   }
+
+  to {
+    translate: 0 0;
+  }
 }
 
 /* ---------- Header: plate and dock ---------- */
@@ -61,7 +65,7 @@
 
 /* Docked: the logo shrinks to 3.5rem on the same left edge, and it, the links and the menu
    button ride up to the middle of the strip. Only scale and translate change, so nothing on
-   the page is laid out again. (The logo's own transform belongs to the load intro.) */
+   the page is laid out again. */
 .site-header-docked .site-logo {
   scale: 0.875;
   translate: -0.25rem -0.75rem;
@@ -241,12 +245,12 @@
 /* ---------- Everything that moves ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero headline: only the keyframes, the length and the curve change. The delay, the fill
-     and the skip rule still come from .intro-item in globals.css. */
+  /* Hero headline: the two lines are the title card, so they rise first, on their own clock,
+     out of their masks. The length, the curve, the fill and the skip rule still come from
+     .intro-item in globals.css. */
   .intro-line {
     animation-name: intro-line;
-    animation-duration: 1100ms;
-    animation-timing-function: var(--ease-arrive);
+    animation-delay: calc(220ms + var(--i, 0) * var(--step));
   }
 
   /* The plate fades; it only stops being there (and stops taking taps) once it has gone. */

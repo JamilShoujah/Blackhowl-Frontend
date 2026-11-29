@@ -7,8 +7,8 @@ import StageLights from './StageLights';
 // the brief already laid out, or copy the address and write from wherever they read mail.
 const Contact = () => (
   <footer id="contact" className="relative flex flex-col overflow-hidden border-t border-line">
-    {/* The same white stage light as the hero, without the colour. It comes up from dark as the
-        footer is reached (data-reveal) and rests while the footer is off screen (data-live). */}
+    {/* White stage light through haze. It comes up from dark as the footer is reached
+        (data-reveal) and rests while the footer is off screen (data-live). */}
     <div aria-hidden="true" className="club-lights" data-reveal="lights" data-live="">
       <StageLights />
       <span className="club-shade" />

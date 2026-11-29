@@ -297,91 +297,155 @@ footer[id] {
 
    The header's solid plate and its dock are in app/motion/hero-header.css. */
 
-/* ---------- Load intro ----------
-
-   When the page loads, the logo opens as a large moon in the middle of a dark screen. After a
-   beat it glides to its place in the header, shedding the moon photograph and gaining its
-   wordmark, while the stage photo, the headline and the navigation arrive in turn. About
-   three seconds, once per visit, and any scroll, tap or key press hurries it to its end
-   rather than cutting it (Header).
-
-   It is all CSS, so it needs no script to run and the page never waits on one. --intro is the
-   logo's progress: 0 is the moon, 1 is the logo at rest. Scrolling plays no part in it. */
-
-@property --intro {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
-}
-
-.hero {
-  min-height: 100svh;
-}
-
 .site-logo {
-  /* where the logo rests: the header's padding plus half its own size */
   --logo-size: 4rem;
-  --logo-cx: calc(1.5rem + var(--logo-size) / 2);
-  --logo-cy: calc(1rem + var(--logo-size) / 2);
-  /* how much bigger it is as the moon */
-  --moon-scale: 5.2;
-  /* the disc sits a little above the middle of the artwork, so aim slightly low to centre it */
-  --moon-drop: calc(var(--logo-size) * var(--moon-scale) * 0.0763);
-  --away: calc(1 - var(--intro));
-
   width: var(--logo-size);
   height: var(--logo-size);
-  transform: translate(
-      calc((50vw - var(--logo-cx)) * var(--away)),
-      calc((42svh - var(--logo-cy) + var(--moon-drop)) * var(--away))
-    )
-    scale(calc(1 + (var(--moon-scale) - 1) * var(--away)));
-  transform-origin: center;
-  /* a soft halo while it is a moon, gone by the time it is a logo */
-  filter: drop-shadow(0 0 calc(var(--away) * 7px) rgb(243 244 241 / 55%));
-  /* moon-rise fills backwards only: once it has finished it lets go of translate and opacity,
-     which the header's dock and the logo's press state then use */
-  animation:
-    moon-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
-    moon-to-logo 1200ms cubic-bezier(0.7, 0, 0.2, 1) 1200ms both;
+  /* A second copy of the artwork directly under itself, no offset and no blur: it firms up
+     the hair-thin edges of the small wordmark. Part of how the logo rests, not an effect. */
+  filter: drop-shadow(0 0 0 rgb(243 244 241 / 55%));
+  /* Kept on a layer of its own: the dock scales and moves it, and without the layer the
+     browser draws the wordmark's edges a shade differently. */
   will-change: transform;
 }
 
 @media (min-width: 640px) {
   .site-logo {
     --logo-size: 6rem;
-    --logo-cx: calc(2.5rem + var(--logo-size) / 2);
-    --logo-cy: calc(1.5rem + var(--logo-size) / 2);
-    --moon-scale: 4.6;
   }
 }
 
-@media (min-width: 1024px) {
-  .site-logo {
-    --logo-cx: calc(4rem + var(--logo-size) / 2);
-    --moon-scale: 6;
-  }
-}
-
-/* Short screens: a smaller moon, so it never runs off the top or bottom. */
-@media (max-height: 700px) {
-  .site-logo {
-    --moon-scale: 3.4;
-  }
-}
-
+/* Short screens: a smaller logo. */
 @media (max-height: 480px) {
   .site-logo {
     --logo-size: 3.5rem;
-    --moon-scale: 2.6;
   }
 }
 
-/* The moon comes up from slightly below and out of the dark. */
-@keyframes moon-rise {
+/* ---------- Load intro ----------
+
+   The page opens as a title card. On plain coal a hairline draws across the screen and the
+   hero's own headline rises out of its mask under it: the name in type, nothing else. Then
+   the line runs off to the right, the coal parts from the centre over the stage photo, and
+   the text, the button and the header settle in. It is the page's own four moves (RULE,
+   LINES, CURTAIN, RISE: app/motion/base.css), once each, in about two seconds, once per
+   visit. Any scroll, tap or key press hurries it to its end rather than cutting it (Header).
+
+   It is all CSS, so it needs no script to run and the page never waits on one. No plain rule
+   hides or covers anything: every "before" is a keyframe, held through its delay by the
+   backwards fill. So the first frame painted is already the intro's first frame, and if an
+   animation never runs the page is simply there. The photo itself is never animated. */
+
+:root {
+  /* When the curtain opens. Everything after the title card counts from here, so this one
+     number is how long the name stands alone. */
+  --intro-open: 1000ms;
+}
+
+.hero {
+  min-height: 100svh;
+}
+
+/* CURTAIN: two flat coal panels over the photo, its lights and its shading, under the
+   headline. At rest they are scaled away to nothing; only the keyframe closes them. */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 50.5%;
+  background: var(--color-coal);
+  pointer-events: none;
+  transform: scaleX(0);
+  animation: intro-part var(--t-curtain) var(--ease-cross) var(--intro-open) backwards;
+}
+
+.hero::before {
+  left: 0;
+  transform-origin: left;
+}
+
+.hero::after {
+  right: 0;
+  transform-origin: right;
+}
+
+@keyframes intro-part {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* RULE: the title card's hairline, from edge to edge just above the headline. At rest it has
+   no length. It draws from the left and stands; as the curtain opens it is taken up from its
+   left end, as if it ran on off the right edge, and ends with no length again. */
+.intro-rule {
+  position: absolute;
+  bottom: calc(100% + 1.25rem);
+  inset-inline: calc(50% - 50vw); /* the full width of the screen, whatever the gutter */
+  height: 1px;
+  background: rgb(243 244 241 / 35%); /* stronger than --color-line: it stands alone on coal */
+  scale: 0 1;
+  transform-origin: left;
+  animation:
+    intro-draw var(--t-rule) var(--ease-arrive) 100ms forwards,
+    intro-leave var(--t-rule) var(--ease-cross) var(--intro-open) forwards;
+}
+
+@keyframes intro-draw {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Moving right while shrinking from the left keeps its right end still. Written on transform,
+   not on scale and translate: intro-draw already animates scale, and Chrome takes two
+   animations of one property on one element off the compositor, both of them. */
+@keyframes intro-leave {
+  from {
+    transform: translateX(0) scaleX(1);
+  }
+
+  to {
+    transform: translateX(100%) scaleX(0);
+  }
+}
+
+/* RISE: the text and the button settle in as the curtain opens, one --step apart. The two
+   headline lines carry this class as well, but they are the title card: they rise earlier,
+   out of their masks (.intro-line in app/motion/hero-header.css). Backwards only: once a
+   piece has landed it is let go. */
+.intro-item {
+  animation: intro-rise var(--t-rise) var(--ease-arrive) calc(var(--intro-open) + var(--i, 0) * var(--step)) backwards;
+}
+
+/* The header fades in where it rests, as the step after the button. It never moves: scale
+   and translate belong to the dock, and opacity to the press state once this has ended. */
+.site-logo,
+.site-nav,
+.menu-toggle {
+  animation: intro-fade var(--t-fade) ease-out calc(var(--intro-open) + 4 * var(--step)) backwards;
+}
+
+@keyframes intro-fade {
   from {
     opacity: 0;
-    translate: 0 2.5rem;
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--lift);
   }
 
   to {
@@ -390,52 +454,72 @@ footer[id] {
   }
 }
 
-@keyframes moon-to-logo {
-  from {
-    --intro: 0;
-  }
-
-  to {
-    --intro: 1;
-  }
+/* Skipped (return visit, deep link, or the intro has played): everything is simply in place.
+   Nothing but "animation: none" may ever go here: that is the proof that the page needs no
+   animation to be whole. */
+html[data-intro='skip'] .hero::before,
+html[data-intro='skip'] .hero::after,
+html[data-intro='skip'] .intro-rule,
+html[data-intro='skip'] .intro-item,
+html[data-intro='skip'] .site-logo,
+html[data-intro='skip'] .site-nav,
+html[data-intro='skip'] .menu-toggle {
+  animation: none;
 }
 
-/* The moon layers (photograph, solid wolf) fade away as it becomes the flat logo. */
-.logo-moon {
-  opacity: var(--away);
+/* Full-screen backstage photo in dark black and white, so the headline carries the screen. */
+.hero-photo {
+  filter: grayscale(1) brightness(0.36) contrast(1.1);
 }
 
-/* The wordmark only appears over the second half of the journey. */
-.logo-wordmark {
-  opacity: clamp(0, calc(var(--intro) * 2 - 1), 1);
+/* A second copy of the photo with everything but the stage lights crushed to black, screened
+   over the grey one: only the lights keep their brightness, as white light. Raise the brightness
+   value to let more of the photo through, lower it to keep only the hottest lights. */
+.hero-photo.hero-lights {
+  filter: grayscale(1) brightness(0.66) contrast(3.6);
+  mix-blend-mode: screen;
 }
 
-/* Intro lighting: white stage light through haze, out of focus. Broad pale beams falling from
-   the rig, a blue-grey fog and a few blurred lights at stage level. Almost no colour, nothing
-   sharp, nothing flashing. It is the backdrop for the moon while the page opens, and fades
-   out as the photo arrives. */
-.festival-lights {
+/* Page photos are black and white, the lightbox included. To show lightbox photos in colour,
+   add .overlay-photo to the :not() list. */
+main img:not(.hero-photo, .service-icon) {
+  filter: grayscale(1);
+}
+
+/* Soft colour washes over the lights. The "color" blend keeps the photo's own brightness, so
+   the dark parts stay black and only the lit haze and beams pick up the tint. Raise or lower
+   the last number in each rgb() for stronger or fainter colour. */
+.hero-tint {
+  background:
+    radial-gradient(ellipse 46% 38% at 28% 20%, rgb(255 176 92 / 60%), transparent 72%),
+    radial-gradient(ellipse 42% 44% at 80% 30%, rgb(132 104 255 / 62%), transparent 72%),
+    radial-gradient(ellipse 34% 30% at 56% 8%, rgb(84 150 255 / 45%), transparent 72%);
+  mix-blend-mode: color;
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(to top, var(--color-coal) 0%, rgb(14 15 17 / 78%) 30%, rgb(14 15 17 / 0%) 62%),
+    linear-gradient(to bottom, rgb(14 15 17 / 70%) 0%, rgb(14 15 17 / 0%) 24%);
+}
+
+/* ---------- Footer ----------
+
+   The page ends under stage light: white light through haze, out of focus. Broad pale beams
+   falling from the rig, a blue-grey fog and a few blurred lights at stage level, in white
+   only (components/site/StageLights.tsx). */
+.club-lights {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  animation: lights-show 3600ms ease both;
 }
 
-@keyframes lights-show {
-  0% {
-    opacity: 0;
-  }
-
-  20%,
-  48% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
+/* Keeps the heading and the contact details readable over the lights. */
+.club-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(14 15 17 / 88%) 0%, rgb(14 15 17 / 46%) 38%, rgb(14 15 17 / 0%) 78%);
 }
 
 /* The fog itself: a cold blue-grey that the beams light up. */
@@ -521,107 +605,6 @@ footer[id] {
     transform: rotate(var(--to));
   }
 }
-
-/* The stage photo comes up out of the dark as the moon leaves. */
-.hero-photo,
-.hero-tint,
-.hero-scrim {
-  animation: intro-fade 1400ms ease 1300ms both;
-}
-
-/* Headline, text and button rise into place one after another. */
-.intro-item {
-  animation: intro-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(1550ms + var(--i, 0) * 120ms) both;
-}
-
-/* The navigation is last, once the logo has landed beside it. */
-.site-nav,
-.menu-toggle {
-  animation: intro-fade 600ms ease 2300ms both;
-}
-
-@keyframes intro-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes intro-rise {
-  from {
-    opacity: 0;
-    translate: 0 1.75rem;
-  }
-}
-
-/* Skipped (return visit, deep link, or the visitor moved on): everything is simply in place. */
-html[data-intro='skip'] .festival-lights {
-  display: none;
-}
-
-html[data-intro='skip'] .site-logo,
-html[data-intro='skip'] .hero-photo,
-html[data-intro='skip'] .hero-tint,
-html[data-intro='skip'] .hero-scrim,
-html[data-intro='skip'] .intro-item,
-html[data-intro='skip'] .site-nav,
-html[data-intro='skip'] .menu-toggle {
-  animation: none;
-}
-
-/* Full-screen backstage photo in dark black and white, so the headline carries the screen. */
-.hero-photo {
-  filter: grayscale(1) brightness(0.36) contrast(1.1);
-}
-
-/* A second copy of the photo with everything but the stage lights crushed to black, screened
-   over the grey one: only the lights keep their brightness, as white light. Raise the brightness
-   value to let more of the photo through, lower it to keep only the hottest lights. */
-.hero-photo.hero-lights {
-  filter: grayscale(1) brightness(0.66) contrast(3.6);
-  mix-blend-mode: screen;
-}
-
-/* Page photos are black and white, the lightbox included. To show lightbox photos in colour,
-   add .overlay-photo to the :not() list. */
-main img:not(.hero-photo, .service-icon) {
-  filter: grayscale(1);
-}
-
-/* Soft colour washes over the lights. The "color" blend keeps the photo's own brightness, so
-   the dark parts stay black and only the lit haze and beams pick up the tint. Raise or lower
-   the last number in each rgb() for stronger or fainter colour. */
-.hero-tint {
-  background:
-    radial-gradient(ellipse 46% 38% at 28% 20%, rgb(255 176 92 / 60%), transparent 72%),
-    radial-gradient(ellipse 42% 44% at 80% 30%, rgb(132 104 255 / 62%), transparent 72%),
-    radial-gradient(ellipse 34% 30% at 56% 8%, rgb(84 150 255 / 45%), transparent 72%);
-  mix-blend-mode: color;
-}
-
-.hero-scrim {
-  background:
-    linear-gradient(to top, var(--color-coal) 0%, rgb(14 15 17 / 78%) 30%, rgb(14 15 17 / 0%) 62%),
-    linear-gradient(to bottom, rgb(14 15 17 / 70%) 0%, rgb(14 15 17 / 0%) 24%);
-}
-
-/* ---------- Footer ----------
-
-   The page ends under the same light it opened with: the hero's white beams through haze,
-   and a few out-of-focus lights, in white only. */
-.club-lights {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Keeps the heading and the contact details readable over the lights. */
-.club-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(14 15 17 / 88%) 0%, rgb(14 15 17 / 46%) 38%, rgb(14 15 17 / 0%) 78%);
-}
-
 
 /* ---------- Ticker ---------- */
 
@@ -873,16 +856,12 @@ main img:not(.hero-photo, .service-icon) {
     transform: none;
   }
 
-  .festival-lights {
-    display: none;
-  }
-
   /* No load intro: everything is in place from the start. */
-  .site-logo,
-  .hero-photo,
-  .hero-tint,
-  .hero-scrim,
+  .hero::before,
+  .hero::after,
+  .intro-rule,
   .intro-item,
+  .site-logo,
   .site-nav,
   .menu-toggle {
     animation: none;

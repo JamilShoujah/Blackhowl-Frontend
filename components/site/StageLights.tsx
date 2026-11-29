@@ -1,8 +1,8 @@
 import { type CSSProperties } from 'react';
 
 // White stage light through haze, out of focus: broad pale beams falling from the rig, a
-// blue-grey fog, and a few blurred lights at stage level. Almost no colour. Used behind the moon
-// while the page opens, and again behind the footer.
+// blue-grey fog, and a few blurred lights at stage level. Almost no colour. Used behind the
+// footer.
 const WHITE = '#eef0f6';
 const COOL = '#b9c3e2';
 const WARM = '#d9d2c4';

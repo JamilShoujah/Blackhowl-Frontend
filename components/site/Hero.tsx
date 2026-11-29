@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import { type CSSProperties } from 'react';
 import { contactSectionHref } from '@/lib/content';
-import StageLights from './StageLights';
 
 // Order in which the pieces arrive during the load intro (see "Load intro" in app/globals.css).
 const step = (index: number) => ({ '--i': index }) as CSSProperties;
@@ -11,14 +10,9 @@ const step = (index: number) => ({ '--i': index }) as CSSProperties;
 // stretching it.
 const heroSizes = '(max-aspect-ratio: 3/2) 150vh, 100vw';
 
-const FestivalLights = () => (
-  <div aria-hidden="true" className="festival-lights">
-    <StageLights />
-  </div>
-);
-
-// A backstage photo fills the screen under the headline. On load the logo opens as a moon in
-// the middle of the screen, then leaves for the header while these pieces arrive in turn.
+// A backstage photo fills the screen under the headline. On load the headline is the title
+// card: it rises on plain coal, then a curtain parts over the photo (see "Load intro" in
+// app/globals.css).
 const Hero = () => (
   <section id="top" className="hero relative flex flex-col overflow-hidden px-6 pb-10 pt-28 sm:px-10 sm:pb-14 lg:px-16">
     <Image
@@ -39,9 +33,10 @@ const Hero = () => (
     />
     <div className="hero-tint absolute inset-0" />
     <div className="hero-scrim absolute inset-0" />
-    <FestivalLights />
 
     <div className="relative z-10 mt-auto">
+      {/* The title card's hairline: drawn above the headline, gone as the curtain opens. */}
+      <span aria-hidden="true" className="intro-rule" />
       {/* Each line sits in a mask and rises out of it from its own baseline. */}
       <h1 className="display">
         <span className="hero-mask display-md block">

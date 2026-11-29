@@ -31,7 +31,7 @@
   --t-curtain: 900ms; /* photo curtains */
   --t-settle: 1400ms; /* a photo easing out of its zoom behind the curtain */
   --step: 90ms; /* stagger between neighbours */
-  --lift: 1rem; /* rise distance (the intro keeps its own 1.75rem keyframe) */
+  --lift: 1rem; /* rise distance */
   --shift: 1.25rem; /* sideways arrival in a series */
   --line-drop: 120%; /* a headline line parked below its mask */
   --zoom: 1.08; /* photo scale behind a closed curtain */

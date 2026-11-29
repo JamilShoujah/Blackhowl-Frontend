@@ -46,9 +46,6 @@ export default function RootLayout({
             visit in the same tab, and not when the link points part-way down the page.
             Add ?intro to the address to see it again. */}
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
-        {/* The moon photograph sits inside the logo's inline SVG, where the browser finds it late.
-            Fetched early, it is there before the moon starts to rise. */}
-        <link rel="preload" as="image" href="/media/blackhowl/moon.webp" />
       </head>
       <body className="antialiased">{children}</body>
     </html>

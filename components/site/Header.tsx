@@ -9,9 +9,9 @@ import { contactSectionHref, navItems } from '@/lib/content';
 // a short strip with a solid plate behind it (the moves are in app/motion/hero-header.css).
 // On phones the section links move into a full-screen menu.
 //
-// The load intro itself is pure CSS (the logo starts as a large moon in the middle of the
-// screen and glides here). This component only lets the visitor hurry it to its end, and
-// remembers that it has played so it runs once per visit.
+// The load intro itself is pure CSS (a title card, then a curtain: see "Load intro" in
+// app/globals.css). This component only lets the visitor hurry it to its end, and remembers
+// that it has played so it runs once per visit.
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,41 +38,32 @@ const Header = () => {
       // Private browsing can refuse storage; the intro then simply plays on each load.
     }
 
-    // The stage lights are the last part of the intro to finish, so they mark its end.
-    const show = document.querySelector('.festival-lights')?.getAnimations?.()[0];
-
-    // No such animation (reduced motion, or an old browser): there is no intro to wait for.
-    if (!show) {
-      root.dataset.intro = 'skip';
-      return;
-    }
+    // The intro is every one-off CSS animation alive at this moment. The ticker and the footer
+    // lights loop for ever, so they are left out, and a transition is not a CSS animation.
+    // With reduced motion, or if the intro has already played out, the list is empty.
+    const intro = document
+      .getAnimations()
+      .filter((a) => a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations !== Infinity);
 
     // Any sign the visitor wants to get on with it plays the rest of the intro six times as
-    // fast: it still lands, it just does not keep them waiting. Only the intro's own one-off
-    // animations are hurried; the swaying lights, the ticker and any transition are left alone.
+    // fast: it still lands, it just does not keep them waiting.
     const events = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
     const stop = () => events.forEach((name) => window.removeEventListener(name, hurry));
     const hurry = () => {
       stop();
-      document.getAnimations().forEach((a) => {
-        if (a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations !== Infinity) {
-          a.updatePlaybackRate(6);
-        }
-      });
+      intro.forEach((a) => a.updatePlaybackRate(6));
     };
 
     events.forEach((name) => window.addEventListener(name, hurry, { passive: true }));
 
-    // The only place the intro ends. Everything is at rest by now, so nothing moves; this just
-    // clears the hidden lights away. It waits on the animation, not on a clock, because a tab
-    // opened in the background keeps its timers running while its animations stand still.
-    show.finished.then(
-      () => {
-        stop();
-        root.dataset.intro = 'skip';
-      },
-      () => {},
-    );
+    // The only place the intro ends: once every one of its animations has finished, or been
+    // dropped (turning a phone can hide the element one belongs to). Everything is at rest by
+    // then, so nothing moves. It waits on the animations, not on a clock, because a tab opened
+    // in the background keeps its timers running while its animations stand still.
+    Promise.allSettled(intro.map((a) => a.finished)).then(() => {
+      stop();
+      root.dataset.intro = 'skip';
+    });
 
     return stop;
   }, []);
