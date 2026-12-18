@@ -69,9 +69,9 @@ const Motion = () => {
     //    The page can also stop with a piece under that line (a link in the header glides to a
     //    section and rests there), where it would wait, on screen and unseen, for the next
     //    scroll. So a piece is revealed as well a moment after most of it has come on screen. A
-    //    piece on its way up the page reaches the line within that moment, and is revealed there
-    //    as ever. Six tenths and not all of it: a waiting piece sits a little low, and the
-    //    project rail cuts that part off.
+    //    piece on its way up the page has usually reached the line by then; a short one, scrolled
+    //    slowly, is revealed a little under it. Six tenths and not all of it: a waiting piece
+    //    sits a little low, and the project rail cuts that part off.
     const resting = new IntersectionObserver(
       (entries) => {
         const mostly = entries.filter((entry) => entry.intersectionRatio >= 0.6);
