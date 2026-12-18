@@ -54,9 +54,8 @@ const Hero = () => (
       <div className="mt-8 flex flex-col gap-7 sm:mt-10 md:flex-row md:items-end md:justify-between">
         <div className="intro-item max-w-[34rem]" style={step(2)}>
           <p className="lede">
-            The creative team behind unforgettable live events and the moments that make them memorable.
+            Creating, producing and managing live experiences that shape memorable events.
           </p>
-          <p className="muted mt-3">Live events / creative production / touring</p>
         </div>
         <a
           href={contactSectionHref}

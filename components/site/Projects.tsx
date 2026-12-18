@@ -1,80 +1,74 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, Pause } from 'lucide-react';
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Project, type ProjectImage, projects } from '@/lib/content';
 import Headline from './Headline';
 import Overlay from './Overlay';
+import { mod, railCopies, startRail } from './rail';
 
 type ViewableProject = Project & { image: string; width: number; height: number };
 
+const hasPhoto = (project: Project): project is ViewableProject =>
+  Boolean(project.image && project.width && project.height);
+
 // Projects with a photo open in the overlay; the rest are listed after them until their photo arrives.
-const viewable = projects.filter((project): project is ViewableProject =>
-  Boolean(project.image && project.width && project.height),
-);
-const awaitingPhoto = projects.filter((project) => !viewable.includes(project as ViewableProject));
+const viewable = projects.filter(hasPhoto);
+const all = [...viewable, ...projects.filter((project) => !hasPhoto(project))];
+
+const pad = (count: number) => String(count).padStart(2, '0');
 
 // How wide a lightbox photo is on screen, so the browser asks for an optimised file of that
-// size (the originals run to 3 MB and 4000px). On a phone this is deliberately the card's own
-// 82vw, so the tapped photo resolves to the same file the rail already loaded and opens from cache.
+// size (the originals run to 3 MB and 4000px). On a phone this is deliberately the 82vw the
+// rail's photos ask for (sizes, below), so the tapped photo resolves to the same file the rail
+// already loaded and opens from cache.
 const lightboxSizes = '(min-width: 1024px) 70vw, (min-width: 640px) 100vw, 82vw';
 
-// Left alone, the rail drifts: slowly and without a break, one card's width every CARD_MS.
-const CARD_MS = 12000;
-// After the visitor lets go of the rail, it rests this long before it drifts again.
-const IDLE_MS = 4000;
-
-// One card's width plus the gap.
-const cardStep = (rail: HTMLElement) => {
-  const card = rail.querySelector('li');
-
-  return card ? card.clientWidth + (parseFloat(getComputedStyle(card.parentElement!).columnGap) || 0) : 0;
-};
-
-// The drift is an animation on the list inside the rail (a transform, so it is as smooth as the
-// screen allows); the visitor's own scrolling is the rail's scroll position. Only one of the two
-// holds the offset at a time. This hands it from the animation to the rail and ends the
-// animation, in the same frame, so nothing jumps.
-const settle = (rail: HTMLElement, drift: RefObject<Animation | null>) => {
-  if (!drift.current) {
-    return;
-  }
-
-  const offset = -new DOMMatrixReadOnly(getComputedStyle(rail.firstElementChild!).transform).m41;
-  drift.current.cancel();
-  drift.current = null;
-  rail.scrollLeft += offset;
-};
-
-// An arrow moves the rail to the next card's edge, wherever the drift or a swipe left it.
+// The plain rail only (reduced motion): an arrow moves it to the next card's edge, in one cut,
+// and from either end it goes round to the other.
 const scrollToCard = (rail: HTMLElement, direction: number) => {
-  const step = cardStep(rail);
+  const [first, second] = rail.querySelectorAll('li');
+  const step = second ? second.offsetLeft - first.offsetLeft : 0;
 
   if (!step) {
     return;
   }
 
+  const max = rail.scrollWidth - rail.clientWidth;
   const at = rail.scrollLeft / step;
-  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  rail.scrollTo({ left: (direction > 0 ? Math.floor(at + 0.01) + 1 : Math.ceil(at - 0.01) - 1) * step, behavior });
+  let left = (direction > 0 ? Math.floor(at + 0.01) + 1 : Math.ceil(at - 0.01) - 1) * step;
+
+  if (direction > 0 && rail.scrollLeft > max - 1) {
+    left = 0;
+  } else if (direction < 0 && rail.scrollLeft < 1) {
+    left = max;
+  }
+
+  rail.scrollTo({ left, behavior: 'auto' });
 };
 
-// A native scroll rail: swipe it, drag the trackpad, or use the arrows. Left alone, it drifts by itself.
-// Each card crops its photo to one tall shape; hovering eases the crop back, and a click shows the whole photo.
+// An endless carousel. The card in the middle of the screen is lit and the others stand in the
+// dark; left alone the row drifts, slowly and without a break, and a finger, the wheel, the
+// arrows or the keyboard move it. All of that is the engine in rail.ts, which owns the row's
+// one offset: while it runs, the rail does not scroll. With reduced motion, or with no script,
+// none of it runs and the rail is a plain sideways scroller with every card lit.
+// Each card crops its photo to one tall shape, and a click shows the whole photo.
 const Projects = () => {
   const railRef = useRef<HTMLDivElement>(null);
-  // Whether the rail still drifts by itself. The stop button ends that for good.
-  const [auto, setAuto] = useState(true);
-  // The running drift, if any (see settle).
-  const drift = useRef<Animation | null>(null);
-  // Photos further along the rail are fetched once it has come on screen: the drift brings them
-  // into view without any scrolling, which is what lazy loading waits for.
+  // The running carousel, while there is one.
+  const engine = useRef<ReturnType<typeof startRail> | null>(null);
+  // Where the carousel had got to, kept for it while it restarts (see startRail).
+  const memory = useRef({ at: 0, house: 0 });
+  // How many copies of the set stand before it and after it, so the row never shows an end.
+  // 0 means no carousel: the server's page, and reduced motion.
+  const [copies, setCopies] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  // Photos further along the rail are fetched once it has come on screen: the carousel brings
+  // them into view without any scrolling, which is what lazy loading waits for.
   const [near, setNear] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(0);
-  // Which end the rail rests at, so the arrow that leads nowhere can dim.
-  const [edge, setEdge] = useState<'start' | 'end' | ''>('start');
   // How the lightbox content arrives: 0 on opening (each piece rises in turn), 1 or -1 on a step
   // (everything comes in together from that side).
   const [dir, setDir] = useState(0);
@@ -84,126 +78,52 @@ const Projects = () => {
     ...(project.gallery ?? []),
   ];
 
-  // The drift: to the last card and back again, for as long as the rail sits across the middle
-  // of the screen. The moment the visitor touches the section (a press, a sideways wheel, the
-  // keyboard) the rail is an ordinary scroller again, exactly where it was; IDLE_MS after they
-  // let go it drifts on from wherever they left it. Never with reduced motion, and not behind
-  // the lightbox.
-  useEffect(() => {
+  // Whether there is a carousel, and how many copies it needs at this screen size. A layout
+  // effect, so the carousel has taken over before the first paint after the page comes alive.
+  useLayoutEffect(() => {
     const rail = railRef.current;
-    const track = rail?.firstElementChild;
-    const section = rail?.parentElement;
 
-    if (!auto || open || !rail || !track || !section || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!rail) {
       return;
     }
 
-    let seen = false;
-    let pressed = false;
-    let timer = 0;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const decide = () => setCopies(still.matches ? 0 : railCopies(rail));
+    decide();
+    still.addEventListener('change', decide);
 
-    const start = () => {
-      const max = rail.scrollWidth - rail.clientWidth;
-      const step = cardStep(rail);
+    return () => still.removeEventListener('change', decide);
+  }, []);
 
-      // A keyboard visitor inside the section keeps the rail still for as long as they are there.
-      if (drift.current || !seen || pressed || max <= 0 || !step || section.querySelector(':focus-visible')) {
-        return;
-      }
+  // The carousel itself. It starts again whenever the number of copies changes, because the
+  // cards it works on are rendered again.
+  useLayoutEffect(() => {
+    const section = railRef.current?.parentElement;
 
-      drift.current = track.animate(
-        { transform: ['translateX(0)', `translateX(${-max}px)`] },
-        {
-          duration: (max / step) * CARD_MS,
-          iterations: Infinity,
-          direction: 'alternate',
-          // from where the rail is now, not from the first card
-          iterationStart: rail.scrollLeft / max,
-        },
-      );
-      rail.scrollLeft = 0;
-      // Both arrows are live while it drifts: the rail's own scroll position says nothing then.
-      setEdge('');
-    };
-    const wait = () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(start, IDLE_MS);
-    };
-    const hold = () => {
-      settle(rail, drift);
-      wait();
-    };
+    if (!copies || !section) {
+      return;
+    }
 
-    const off = new AbortController();
-    const on = <K extends keyof GlobalEventHandlersEventMap>(
-      target: EventTarget,
-      type: K,
-      listener: (event: GlobalEventHandlersEventMap[K]) => void,
-    ) => target.addEventListener(type, listener as EventListener, { signal: off.signal, passive: true });
-
-    // A press anywhere in the section, the buttons above the rail included: no drift while it is down.
-    on(section, 'pointerdown', () => {
-      pressed = true;
-      settle(rail, drift);
-      clearTimeout(timer);
-    });
-    const release = () => {
-      pressed = false;
-      wait();
-    };
-    on(window, 'pointerup', release);
-    on(window, 'pointercancel', release);
-    // A sideways wheel moves the rail; an up-and-down one is only the page scrolling past.
-    on(rail, 'wheel', ({ deltaX, deltaY }) => {
-      if (Math.abs(deltaX) > Math.abs(deltaY)) hold();
-    });
-    // While the rail is still coasting after a swipe, it is not idle yet.
-    on(rail, 'scroll', () => {
-      if (!drift.current) wait();
-    });
-    // The browser scrolls a focused card into view; that needs the rail's real scroll position.
-    on(section, 'focusin', hold);
-    on(section, 'focusout', wait);
-    // The drift's length is measured in pixels, so a new screen size starts it afresh.
-    on(window, 'resize', () => {
-      if (drift.current) {
-        settle(rail, drift);
-        start();
-      }
-    });
-
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        // The newest entry: a quick in-and-out arrives as several in one call, oldest first.
-        seen = entries[entries.length - 1].isIntersecting;
-
-        if (seen) {
-          setNear(true);
-          start();
-        } else {
-          settle(rail, drift);
-          clearTimeout(timer);
-        }
-      },
-      { rootMargin: '-30% 0px' },
-    );
-    watcher.observe(rail);
+    const rail = startRail(section, memory.current, { seen: () => setNear(true), copies: setCopies });
+    engine.current = rail;
 
     return () => {
-      off.abort();
-      watcher.disconnect();
-      clearTimeout(timer);
-      settle(rail, drift);
+      rail.destroy();
+      engine.current = null;
     };
-  }, [auto, open]);
+  }, [copies]);
 
-  // Also for a click that arrives with no press before it (a screen reader's): settle first.
-  const arrow = (direction: number) => {
-    const rail = railRef.current;
+  // The carousel holds still while it is stopped and behind the lightbox. Told again after a
+  // restart (copies), which begins with neither.
+  useEffect(() => {
+    engine.current?.set({ stopped, open });
+  }, [stopped, open, copies]);
 
-    if (rail) {
-      settle(rail, drift);
-      scrollToCard(rail, direction);
+  const arrow = (direction: 1 | -1) => {
+    if (engine.current) {
+      engine.current.arrow(direction);
+    } else if (railRef.current) {
+      scrollToCard(railRef.current, direction);
     }
   };
 
@@ -211,107 +131,99 @@ const Projects = () => {
     setCurrent(index);
     setDir(0);
     setOpen(true);
+    // The opened card comes into the spot, behind the layer as it fades in.
+    engine.current?.show(index);
   };
 
   // Arrow keys and swipes come through here too (Overlay's onStep).
   const step = (direction: number) => {
+    const next = mod(current + direction, viewable.length);
+
     setDir(direction);
-    setCurrent((index) => (index + direction + viewable.length) % viewable.length);
+    setCurrent(next);
+    // The rail follows in one cut, unseen under the layer: closing shows the card just looked at.
+    engine.current?.show(next, true);
+  };
+
+  const close = () => {
+    setOpen(false);
+
+    // The browser has just handed focus back to the card that was opened. If that card shows its
+    // ring (the keyboard is in use) and the visitor stepped on to another project, focus goes on
+    // to that one: the carousel has followed the lightbox there, and the ring would otherwise be
+    // left on a card that may be off screen. The carousel stays put for both moves of focus
+    // (focusin in rail.ts). The plain rail has not moved, so there focus stays put.
+    if (engine.current && document.activeElement?.matches('.project-frame:focus-visible')) {
+      railRef.current
+        ?.querySelectorAll<HTMLElement>('li:not([inert]) > button')
+        [current]?.focus({ preventScroll: true });
+    }
   };
 
   return (
-    <section id="projects" className="py-16 sm:py-28 lg:py-36">
+    <section
+      id="projects"
+      data-rail={copies ? 'live' : undefined}
+      data-arrived={near ? '' : undefined}
+      className="py-16 sm:py-28 lg:py-36"
+    >
       <div className="wrap flex items-end justify-between gap-6 px-6 sm:px-10 lg:px-16 2xl:px-0">
         <Headline text="Some projects" className="display-xl" />
         {/* On a phone with reduced motion nothing in this row shows (projects.css hides the stop
             button), so the row goes too and its gap takes no room from the headline. */}
-        <div data-reveal="rise" className="flex gap-3 max-sm:motion-reduce:hidden">
-          {/* The rail moves by itself, so there is always a way to stop it, on a phone too (WCAG 2.2.2). */}
+        <div data-reveal="rise" className="rail-controls flex gap-3 max-sm:motion-reduce:hidden">
+          {/* The rail moves by itself, so there is always a way to stop it, on a phone too
+              (WCAG 2.2.2). The same button starts it again. */}
           <button
             type="button"
             aria-label="Stop projects moving"
-            aria-disabled={!auto}
-            onClick={() => setAuto(false)}
+            aria-pressed={stopped}
+            onClick={() => setStopped(!stopped)}
             className="icon-button rail-stop"
           >
-            <Pause className="h-6 w-6" />
+            {stopped ? <Play className="h-6 w-6" /> : <Pause className="h-6 w-6" />}
           </button>
           {/* Their own wrapper: .icon-button sets its own display, so "hidden" on an arrow would lose. */}
           <div className="hidden gap-3 sm:flex">
-            <button
-              type="button"
-              aria-label="Previous projects"
-              aria-disabled={edge === 'start'}
-              onClick={() => arrow(-1)}
-              className="icon-button"
-            >
+            <button type="button" aria-label="Previous projects" onClick={() => arrow(-1)} className="icon-button">
               <ArrowLeft className="h-6 w-6" />
             </button>
-            <button
-              type="button"
-              aria-label="Next projects"
-              aria-disabled={edge === 'end'}
-              onClick={() => arrow(1)}
-              className="icon-button"
-            >
+            <button type="button" aria-label="Next projects" onClick={() => arrow(1)} className="icon-button">
               <ArrowRight className="h-6 w-6" />
             </button>
           </div>
         </div>
       </div>
+      {/* Without a script nothing in that row can do anything. */}
+      <noscript>
+        <style>{'#projects .rail-controls{display:none}'}</style>
+      </noscript>
 
-      <div
-        ref={railRef}
-        className="project-rail mt-8 sm:mt-14"
-        onScroll={(event) => {
-          // While it drifts, the rail's own scroll position is parked at zero and means nothing.
-          if (drift.current) {
-            return;
-          }
-
-          // Only the two ends change anything; React skips the render while the value is the same.
-          const rail = event.currentTarget;
-          setEdge(
-            rail.scrollLeft < 8 ? 'start' : rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8 ? 'end' : '',
-          );
-        }}
-      >
+      <div ref={railRef} className="project-rail mt-8 sm:mt-14">
         <ul className="project-track">
-          {viewable.map((item, index) => (
-            <li key={item.name} className="project-card">
-              <button
-                type="button"
-                data-reveal="curtain"
-                aria-label={`View ${item.name}, ${item.year}`}
-                onClick={() => view(index)}
-                className="project-frame"
-              >
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  className="project-image"
-                  style={{ objectPosition: item.focus }}
-                  sizes="(max-width: 640px) 82vw, 30rem"
-                  loading={near ? 'eager' : 'lazy'}
-                />
-              </button>
-              <div data-reveal="rise">
-                <ProjectCaption project={item} />
-              </div>
-            </li>
+          {/* The copies: the end of the set before its start, and its start after its end. They
+              exist only while the carousel runs. */}
+          {Array.from({ length: copies }, (_, slot) => (
+            <ProjectCard key={`before ${slot}`} project={all[mod(slot - copies, all.length)]} eager={near} copy />
           ))}
-          {awaitingPhoto.map((item) => (
-            <li key={item.name} className="project-card">
-              <div className="project-frame project-frame-empty">
-                <ProjectCaption project={item} />
-              </div>
-            </li>
+          {all.map((item, index) => (
+            <ProjectCard key={item.name} project={item} eager={near} onView={() => view(index)} />
+          ))}
+          {Array.from({ length: copies }, (_, slot) => (
+            <ProjectCard key={`after ${slot}`} project={all[slot % all.length]} eager={near} copy />
           ))}
         </ul>
       </div>
 
-      <Overlay open={open} onClose={() => setOpen(false)} label={`${project.name}, ${project.year}`} onStep={step}>
+      {/* Which card is in the spot. The carousel writes the first number (rail.ts). */}
+      {copies > 0 && (
+        <p aria-hidden="true" className="project-count muted text-sm tabular-nums">
+          <span className="text-bone">01</span>
+          {` / ${pad(all.length)}`}
+        </p>
+      )}
+
+      <Overlay open={open} onClose={close} label={`${project.name}, ${project.year}`} onStep={step}>
         {/* Fixed at the top and outside the content that swaps, so the arrows never remount and
             never move from under the finger. */}
         <div className="overlay-steps">
@@ -322,7 +234,7 @@ const Projects = () => {
             <ArrowRight className="h-6 w-6" />
           </button>
           <p className="muted text-sm tabular-nums">
-            {String(current + 1).padStart(2, '0')} / {String(viewable.length).padStart(2, '0')}
+            {pad(current + 1)} / {pad(viewable.length)}
           </p>
         </div>
 
@@ -395,11 +307,65 @@ const Projects = () => {
   );
 };
 
+// One card. A copy is the same card, out of reach of the keyboard, the pointer and screen readers,
+// and without the reveal the real one gets from Motion.
+const ProjectCard = ({
+  project,
+  eager,
+  copy = false,
+  onView,
+}: {
+  project: Project;
+  eager: boolean;
+  copy?: boolean;
+  onView?: () => void;
+}) => (
+  <li className="project-card" aria-hidden={copy || undefined} inert={copy}>
+    {hasPhoto(project) ? (
+      <>
+        <button
+          type="button"
+          data-reveal={copy ? undefined : 'curtain'}
+          aria-label={`View ${project.name}, ${project.year}`}
+          onClick={onView}
+          className="project-frame"
+        >
+          {/* The first child: the curtain's own rule for the photo is "> img" (base.css). */}
+          <Image
+            src={project.image}
+            alt=""
+            fill
+            draggable={false}
+            className="project-image"
+            style={{ objectPosition: project.focus }}
+            sizes="(max-width: 640px) 82vw, 30rem"
+            loading={eager ? 'eager' : 'lazy'}
+          />
+          <span aria-hidden="true" className="project-shade" />
+        </button>
+        <div data-reveal={copy ? undefined : 'rise'}>
+          <ProjectCaption project={project} />
+        </div>
+      </>
+    ) : (
+      // Its photo has not arrived yet: the same card set in type alone, and it opens nothing.
+      <div className="project-frame project-frame-empty">
+        <span aria-hidden="true" className="project-shade" />
+        <div>
+          <ProjectCaption project={project} />
+        </div>
+      </div>
+    )}
+  </li>
+);
+
 const ProjectCaption = ({ project }: { project: Project }) => (
   <>
-    <p className="muted mt-4 text-sm tabular-nums">{project.year}</p>
-    <h3 className="display display-md mt-1">{project.name}</h3>
-    <p className="muted mt-1.5">{project.role}</p>
+    <h3 className="project-name display display-md mt-4 text-balance">{project.name}</h3>
+    <p className="project-meta muted mt-1.5 flex flex-wrap items-baseline gap-x-3">
+      <span className="text-sm tabular-nums">{project.year}</span>
+      <span>{project.role}</span>
+    </p>
   </>
 );
 

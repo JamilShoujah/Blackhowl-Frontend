@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
-import { testimonials } from '@/lib/content';
+import { type Testimonial, testimonials } from '@/lib/content';
 import Headline from './Headline';
 import Overlay from './Overlay';
 
@@ -75,7 +75,9 @@ const Testimonials = () => {
 
             <figcaption className="rule mt-4 min-h-[6.5rem] pt-5 sm:min-h-[5.5rem]">
               <div key={index} className="swap-in" style={{ '--i': 2 } as CSSProperties}>
-                <p className="display display-md">{testimonial.name}</p>
+                <p className="display display-md">
+                  <TestimonialName testimonial={testimonial} />
+                </p>
                 <p className="muted mt-1.5">{testimonial.attribution}</p>
               </div>
             </figcaption>
@@ -94,7 +96,9 @@ const Testimonials = () => {
             &ldquo;{testimonial.quote}&rdquo;
           </blockquote>
           <figcaption className="swap-in rule mt-8 pt-5" style={{ '--i': 1 } as CSSProperties}>
-            <p className="display display-md">{testimonial.name}</p>
+            <p className="display display-md">
+                  <TestimonialName testimonial={testimonial} />
+                </p>
             <p className="muted mt-1.5">{testimonial.attribution}</p>
           </figcaption>
         </figure>
@@ -102,6 +106,16 @@ const Testimonials = () => {
     </section>
   );
 };
+
+// The name links to the person's or their company's page when there is one (url in lib/content.ts).
+const TestimonialName = ({ testimonial: { name, url } }: { testimonial: Testimonial }) =>
+  url ? (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="text-link">
+      {name}
+    </a>
+  ) : (
+    name
+  );
 
 const TestimonialNav = ({ shift, position }: { shift: (direction: number) => void; position: string }) => (
   <>

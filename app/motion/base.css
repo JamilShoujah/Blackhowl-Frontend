@@ -18,7 +18,7 @@
 /* ---------- Tokens ---------- */
 
 :root {
-  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1); /* anything that arrives or settles (today's .project-image curve) */
+  --ease-arrive: cubic-bezier(0.22, 1, 0.36, 1); /* anything that arrives or settles */
   --ease-cross: cubic-bezier(0.4, 0, 0.1, 1); /* curtains: 10% open by 155ms, half by 280ms, soft landing */
   --t-press: 100ms; /* finger or pointer down */
   --t-hover: 180ms; /* colour changes (the existing value) */
@@ -118,11 +118,8 @@
   scale: var(--zoom);
 }
 
-/* transform is restated so a project photo keeps its hover ease: this list replaces .project-image's. */
 [data-reveal='curtain'][data-seen='yes'] > img {
-  transition:
-    scale var(--t-settle) var(--ease-arrive) calc(var(--order, 0) * var(--step)),
-    transform 900ms var(--ease-arrive);
+  transition: scale var(--t-settle) var(--ease-arrive) calc(var(--order, 0) * var(--step));
 }
 
 /* ---------- RULE: a hairline draws, then what hangs under it rises ---------- */

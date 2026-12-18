@@ -239,13 +239,6 @@ footer[id] {
   transition-duration: var(--t-press);
 }
 
-/* An arrow at the end of its rail: dimmed and out of reach of the pointer. aria-disabled, not
-   disabled, so the keyboard does not lose its place. */
-.icon-button[aria-disabled='true'] {
-  opacity: 0.3;
-  pointer-events: none;
-}
-
 /* An arrow leans the way it points, on press and under a pointer. */
 @media (prefers-reduced-motion: no-preference) {
   .icon-button svg {
@@ -480,9 +473,10 @@ html[data-intro='skip'] .menu-toggle {
   mix-blend-mode: screen;
 }
 
-/* Page photos are black and white, the lightbox included. To show lightbox photos in colour,
-   add .overlay-photo to the :not() list. */
-main img:not(.hero-photo) {
+/* Page photos are black and white, except: a project opened in the lightbox, the card in the
+   middle of the projects carousel (the carousel sets that card's filter itself, rail.ts), and
+   any photo given the class .in-colour. */
+main img:not(.hero-photo, .overlay-photo, .in-colour) {
   filter: grayscale(1);
 }
 
@@ -625,44 +619,71 @@ main img:not(.hero-photo) {
 
 /* ---------- Services ---------- */
 
-/* A printed bill. Each row is a head (number and title) and a body (the sentence and the line-up). */
-.bill-row {
-  position: relative; /* for the pointer's line, also on a row the reveal never armed */
+/* Four services side by side: one column on a phone, two on a tablet, four on a desktop.
+   Each service is four pieces (number, title, sentence, list) and takes four rows of the grid,
+   which it shares with its neighbours (subgrid). So however many lines a title or a sentence
+   runs to, every sentence starts on one line and every list opens on one line, and opening one
+   list never moves the pieces above it. */
+.service-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem 2rem;
-  padding-block: 2.5rem;
+  column-gap: 2rem;
 }
 
-/* The bone line a pointer draws over the row's hairline. Its timing is in app/motion/story.css. */
-.bill-row::after {
-  content: '';
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 1px;
-  background: var(--color-bone);
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-/* The number and title sit on the row's own columns: stacked on a phone, side by side above. */
-.bill-head {
+.service {
   display: grid;
-  grid-template-columns: subgrid;
-  row-gap: 0.5rem;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  padding-block: 1.25rem 3rem;
 }
 
-.bill-no {
-  color: var(--color-ash);
-}
-
-.bill-title {
+.service-title {
+  margin-top: 0.5rem;
   overflow-wrap: break-word;
 }
 
-/* One show per line: name left, year right on the first baseline. The hairline is .rule. */
-.bill-credit {
+.service-text {
+  margin-top: 1rem;
+}
+
+.service-more {
+  margin-top: 1.5rem;
+}
+
+/* The line that opens a service: a plus that becomes a minus while it is open. */
+.service-more summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-block: 1px solid var(--color-line);
+  font-weight: 500;
+  transition: color var(--t-hover) ease;
+}
+
+.service-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.service-more svg {
+  color: var(--color-aurora-green);
+}
+
+.service-more:not([open]) .service-minus,
+.service-more[open] .service-plus {
+  display: none;
+}
+
+@media (hover: hover) {
+  .service-more summary:hover {
+    color: var(--color-aurora-green);
+  }
+}
+
+/* One name per line: name left, year right. The hairline is .rule. */
+.service-credit {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
@@ -670,67 +691,38 @@ main img:not(.hero-photo) {
   padding-block: 0.625rem;
 }
 
-/* Decoration only: the row leads nowhere, so the cursor stays as it is and nothing moves.
-   Never on a row that has not been revealed yet. */
-@media (hover: hover) {
-  .bill-row:not([data-seen='no']):hover::after {
-    transform: scaleX(1);
-  }
-
-  .bill-row:hover .bill-no {
-    color: var(--color-bone);
-  }
+.service-credit:first-child {
+  border-top: 0;
 }
 
 @media (min-width: 640px) {
-  .bill-row {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    padding-block: 3.5rem;
-  }
-
-  .bill-head {
-    grid-column: 1 / 3;
-  }
-
-  .bill-body {
-    grid-column: 2;
+  .service-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .bill-row {
-    grid-template-columns: 5.5rem minmax(0, 6fr) minmax(0, 5fr);
+  .service-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 2.5rem;
   }
 
-  .bill-head {
-    align-self: start;
-  }
-
-  /* The number and title hold under the header while a long line-up (five shows or more) scrolls
-     past. A short row scrolls as one piece, so its title never leaves its sentence. */
-  .bill-row:has(.bill-credit:nth-child(5)) .bill-head {
-    position: sticky;
-    top: 7rem;
-  }
-
-  .bill-body {
-    grid-column: 3;
-  }
-}
-
-@media (min-width: 1280px) {
-  .bill-row {
-    grid-template-columns: 7rem minmax(0, 6fr) minmax(0, 5fr);
-    column-gap: 3rem;
+  .service {
+    padding-bottom: 0;
   }
 }
 
 /* ---------- Projects ---------- */
 
-/* The rail scrolls sideways; the list inside it is one long row, and it is the list that drifts
-   (components/site/Projects.tsx). No scroll snapping: the drift hands the rail over between
-   cards, and a snap would jerk it to the nearest one. */
+/* The plain rail: a native sideways scroller with every card lit. This is the whole of it with
+   reduced motion or with no script. Otherwise the carousel takes the rail over
+   (components/site/rail.ts, and the Rail part of app/motion/projects.css). */
 .project-rail {
+  /* A card's width: 30rem where the screen is tall enough to show the photo, its caption and the
+     counter together under the header (16rem: all of those but the photo; 0.8: the photo is
+     4:5), never under 26rem; a phone's 80vw is smaller than both and leaves a sliver of each
+     neighbour. */
+  --project-card: min(80vw, 30rem, max(26rem, (100svh - 16rem) * 0.8));
   overflow-x: auto;
   /* captions rise inside the rail as they arrive and must not give it an up-and-down scroll */
   overflow-y: hidden;
@@ -741,23 +733,30 @@ main img:not(.hero-photo) {
   scroll-padding-inline: 1.5rem;
 }
 
+/* The same width in whole pixels, where the browser can round. The carousel puts a copy in a
+   card's place a whole set further along, and with a fraction of a pixel in every card the two
+   are drawn a hair apart: a tick as one replaces the other. */
+@supports (width: round(down, 1px, 1px)) {
+  .project-rail {
+    --project-card: round(down, min(80vw, 30rem, max(26rem, (100svh - 16rem) * 0.8)), 1px);
+  }
+}
+
 .project-rail::-webkit-scrollbar {
   display: none;
 }
 
 .project-track {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.75rem;
   width: max-content;
   /* line the first card up with the page gutter while letting cards bleed off the right edge */
   padding-inline: 1.5rem;
 }
 
 .project-card {
-  /* 30rem where the screen is tall enough to show the photo and its caption together under the
-     header (13rem: header plus caption; 0.8: the photo is 4:5), never under 26rem; a phone's
-     82vw is smaller than both */
-  flex: 0 0 min(82vw, 30rem, max(26rem, (100svh - 13rem) * 0.8));
+  flex: none;
+  width: var(--project-card);
 }
 
 /* Every card crops its photo to the same tall shape, so photos lose their sides, not their height. */
@@ -777,26 +776,36 @@ main img:not(.hero-photo) {
   flex-direction: column;
   justify-content: flex-end;
   border: 1px solid var(--color-line);
+  background: rgb(243 244 241 / 5%);
   padding: 1.5rem;
   cursor: default;
 }
 
-/* Held slightly zoomed in, so that hovering can ease back and show more of the photo
-   without the card or its neighbours moving. */
+/* its words stay above the shade */
+.project-frame-empty > div {
+  position: relative;
+}
+
 .project-image {
   object-fit: cover;
-  transform: scale(1.14);
-  transition: transform 900ms var(--ease-arrive);
 }
 
-@media (hover: hover) {
-  .project-frame:hover .project-image {
-    transform: scale(1);
-  }
+/* The dark that a card stands in while it is out of the spot: coal over the photo. Clear here;
+   the carousel turns it up and down. */
+.project-shade {
+  position: absolute;
+  /* a pixel past the frame on every side, so the frame cuts it off exactly as it cuts the photo:
+     flush with the frame, a moving card showed a bright hairline of unshaded photo down one edge */
+  inset: -1px;
+  background: var(--color-coal);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.project-frame:focus-visible .project-image {
-  transform: scale(1);
+/* Which card is in the spot, under the middle of the rail. */
+.project-count {
+  margin-top: 1.5rem;
+  text-align: center;
 }
 
 @media (min-width: 640px) {
@@ -805,6 +814,7 @@ main img:not(.hero-photo) {
   }
 
   .project-track {
+    gap: 2rem;
     padding-inline: 2.5rem;
   }
 }
@@ -816,6 +826,16 @@ main img:not(.hero-photo) {
 
   .project-track {
     padding-inline: max(4rem, calc((100vw - 1480px) / 2));
+  }
+}
+
+/* Where the carousel is about to take over (a script will run, and motion is welcome), the first
+   card already stands in the middle of the screen in the server's page, which is where the
+   carousel will hold it. So nothing steps sideways as it starts, and Motion, which arms the
+   cards that are on screen, sees them where they will be. Must stay below the gutters above. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .project-track {
+    padding-inline-start: calc(50% - var(--project-card) / 2);
   }
 }
 
@@ -955,10 +975,6 @@ main img:not(.hero-photo) {
      animation all four would hang straight down. */
   .club-lights .soft-beam {
     animation-play-state: paused;
-  }
-
-  .project-image {
-    transition: none;
   }
 
   /* A press still changes colour, but nothing shrinks. */

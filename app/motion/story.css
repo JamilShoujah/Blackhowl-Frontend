@@ -1,18 +1,1 @@
 /* About, Services and Gallery. Plain CSS; movement only inside prefers-reduced-motion: no-preference. */
-
-/* ---------- Services ---------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  /* The pointer's line retracts quickly and draws at the pace of a step. */
-  .bill-row::after {
-    transition: transform var(--t-exit) var(--ease-arrive);
-  }
-
-  .bill-row:hover::after {
-    transition-duration: var(--t-ui);
-  }
-
-  .bill-no {
-    transition: color var(--t-hover) ease;
-  }
-}
