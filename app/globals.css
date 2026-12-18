@@ -32,8 +32,9 @@ html {
   /* a dark page for the browser's own parts too (scrollbars, form controls) */
   color-scheme: dark;
   scroll-behavior: smooth;
-  /* the fixed header's height: a section reached by a link, and a control the keyboard moves
-     to, stops below the header and not under it */
+  /* the fixed header's height: a section reached by a link stops below the header and not
+     under it, and so does a control the keyboard moves to (Firefox leaves a control that is
+     only partly under the header where it is) */
   scroll-padding-top: 4.5rem;
   /* room for the scrollbar is kept while the menu or lightbox locks scrolling, so the page
      does not shift sideways */
@@ -59,6 +60,8 @@ button:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--color-aurora-green);
   outline-offset: 4px;
+  /* room for the ring when the page brings a control out from under the header */
+  scroll-margin-top: 0.5rem;
 }
 
 ::selection {
@@ -307,8 +310,9 @@ summary:focus-visible {
   }
 }
 
-/* Short screens: a smaller logo. */
-@media (max-height: 480px) {
+/* Short screens: a smaller logo. The same height as the phone menu's short layout (Phones,
+   below), whose first row would otherwise lie under the large logo. */
+@media (max-height: 500px) {
   .site-logo {
     --logo-size: 3.5rem;
   }
@@ -550,6 +554,14 @@ main img:not(.hero-photo, .overlay-photo, .in-colour) {
   transform-origin: 50% 0%;
   animation: beam-sway var(--sway) ease-in-out infinite alternate;
   will-change: transform;
+}
+
+/* Phones: the first lines of Get in touch stand higher in the beams there, above the shade, so
+   the beams are dimmer and the words keep their contrast wherever a beam swings. */
+@media (max-width: 639px) {
+  .soft-beam {
+    opacity: 0.3;
+  }
 }
 
 /* One out-of-focus light: an even disc with a faintly brighter rim, as a lens renders it. */
@@ -937,6 +949,9 @@ main img:not(.hero-photo, .overlay-photo, .in-colour) {
 
   .mobile-menu li a {
     font-size: clamp(1.5rem, 9vh, 2.6rem);
+    /* a row is never lower than 44px, however short the screen */
+    min-height: 2.75rem;
+    align-content: center;
     padding-block: 0.6rem;
   }
 }
@@ -946,6 +961,12 @@ main img:not(.hero-photo, .overlay-photo, .in-colour) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 1.5rem;
+  }
+
+  /* A column is half the screen, so the names follow its width as well as the height: each
+     stays on one line. */
+  .mobile-menu li a {
+    font-size: clamp(1.5rem, min(9vh, 7vw), 2.6rem);
   }
 }
 

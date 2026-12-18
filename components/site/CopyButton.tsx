@@ -26,8 +26,10 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
 
   return (
     <>
-      {/* A little clear of the words before it (ml-1), so its focus ring does not run over them. */}
-      <button type="button" onClick={copy} className="text-link ml-1 py-3 text-bone">
+      {/* A little clear of the words on either side, so its focus ring does not run over them:
+          the question before it (ml-1) and the address a refused copy shows after it (3px, with
+          which the address still fits on the line at every width it did). */}
+      <button type="button" onClick={copy} className="text-link ml-1 mr-[3px] py-3 text-bone">
         <span className="label-swap" data-on={state === 'copied' || undefined}>
           <span>{label}</span>
           <span aria-hidden="true">Copied</span>

@@ -49,6 +49,8 @@
 .word {
   display: inline-block;
   clip-path: inset(-0.12em -0.06em);
+  /* Firefox would otherwise hold the page to a word, and move the page after it as it rises */
+  overflow-anchor: none;
 }
 
 .word > span {

@@ -88,7 +88,7 @@
 
 /* Short screens: the logo is 3.5rem already, so it only rides up. Kept after the width rule
    above, which it has to override. */
-@media (max-height: 480px) {
+@media (max-height: 500px) {
   .site-header-docked .site-logo {
     scale: 1;
     translate: 0 -0.5rem;
@@ -99,7 +99,7 @@
   }
 }
 
-@media (max-height: 480px) and (min-width: 640px) {
+@media (max-height: 500px) and (min-width: 640px) {
   .site-header-docked .site-logo,
   .site-header-docked .site-header-tools {
     translate: 0 -1rem;

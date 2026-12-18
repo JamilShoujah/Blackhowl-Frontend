@@ -209,12 +209,13 @@ const Projects = () => {
 
       {/* The plain rail only: a card the keyboard reaches is brought clear of the screen's edge.
           Not for the mouse, whose press also gives a card focus: the rail would move from under
-          the pointer and the click would be lost. */}
+          the pointer and the click would be lost. Nor while the lightbox closes: it hands focus
+          back to its card (still open at that moment), and the page stays where it was. */}
       <div
         ref={railRef}
         className="project-rail mt-8 sm:mt-14"
         onFocus={({ target }) => {
-          if (!engine.current && target.matches('.project-frame:focus-visible')) {
+          if (!engine.current && !open && target.matches('.project-frame:focus-visible')) {
             target.scrollIntoView({ inline: 'nearest', block: 'nearest' });
           }
         }}
