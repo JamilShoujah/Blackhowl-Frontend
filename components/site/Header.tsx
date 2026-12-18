@@ -107,7 +107,8 @@ const Header = () => {
         </a>
 
         <div className="site-header-tools flex items-center">
-          <nav aria-label="Sections" className="site-nav hidden items-center gap-8 text-base font-medium md:flex">
+          {/* Four links and the button: closer together on a tablet, so they clear the logo. */}
+          <nav aria-label="Sections" className="site-nav hidden items-center gap-6 text-base font-medium md:flex lg:gap-8">
             {navItems.map(({ label, href }) => (
               <a key={href} href={href} className="text-bone/75 transition-colors hover:text-bone">
                 {label}

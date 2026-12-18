@@ -413,20 +413,19 @@ footer[id] {
   }
 }
 
-/* RISE: the text and the button settle in as the curtain opens, one --step apart. The two
-   headline lines carry this class as well, but they are the title card: they rise earlier,
-   out of their masks (.intro-line in app/motion/hero-header.css). Backwards only: once a
-   piece has landed it is let go. */
+/* RISE: the text settles in as the curtain opens. The two headline lines carry this class as
+   well, but they are the title card: they rise earlier, out of their masks (.intro-line in
+   app/motion/hero-header.css). Backwards only: once a piece has landed it is let go. */
 .intro-item {
   animation: intro-rise var(--t-rise) var(--ease-arrive) calc(var(--intro-open) + var(--i, 0) * var(--step)) backwards;
 }
 
-/* The header fades in where it rests, as the step after the button. It never moves: scale
+/* The header fades in where it rests, as the step after the text. It never moves: scale
    and translate belong to the dock, and opacity to the press state once this has ended. */
 .site-logo,
 .site-nav,
 .menu-toggle {
-  animation: intro-fade var(--t-fade) ease-out calc(var(--intro-open) + 4 * var(--step)) backwards;
+  animation: intro-fade var(--t-fade) ease-out calc(var(--intro-open) + 3 * var(--step)) backwards;
 }
 
 @keyframes intro-fade {

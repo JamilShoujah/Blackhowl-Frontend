@@ -1,4 +1,4 @@
-// The engine behind the "Some projects" carousel. Plain TypeScript, no React: Projects.tsx
+// The engine behind the "Our projects" carousel. Plain TypeScript, no React: Projects.tsx
 // renders the cards and starts this once they are on the page.
 //
 // The rail never scrolls. It owns one number, pos: how far the row has moved along, measured in

@@ -8,7 +8,7 @@ export const EMAILS = {
 
 export const SOCIAL_LINKS = {
   INSTAGRAM: 'https://instagram.com/weworkinpacks',
-  FACEBOOK: 'https://fb.com/weworkinpacks',
+  FACEBOOK: 'https://www.facebook.com/weworkinpacks',
   TIKTOK: '',
   YOUTUBE: '',
   X: '',

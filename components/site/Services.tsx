@@ -1,11 +1,11 @@
 import { Minus, Plus } from 'lucide-react';
-import { projectsFor, services } from '@/lib/content';
+import { services } from '@/lib/content';
 import Headline from './Headline';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
 // The four services stand side by side. Each one opens (a native <details>, so it works with no
-// script and from the keyboard) to list who it was done for, best known first.
+// script and from the keyboard) to list who it was done for (credits in lib/content.ts).
 // A service is exactly four pieces (number, title, sentence, list), each on a row shared with
 // its neighbours (.service in app/globals.css), so keep it to those four direct children.
 const Services = () => (
@@ -15,7 +15,7 @@ const Services = () => (
 
       <ol className="service-row mt-8 sm:mt-16">
         {services.map((service, index) => {
-          const credits = projectsFor(service.roleMatch);
+          const { credits } = service;
 
           return (
             <li key={service.title} data-reveal="rise" className="rule service">
@@ -43,10 +43,8 @@ const Services = () => (
                     {credits.map(({ name, year }) => (
                       <li key={name} className="rule service-credit">
                         <span className="font-medium">{name}</span>
-                        {/* The data mixes "2014 - 2015", "2024-2025" and "2024–2026": one dash here. */}
-                        <span className="muted whitespace-nowrap text-sm tabular-nums">
-                          {year.replace(/\s*[-–]\s*/, '–')}
-                        </span>
+                        {/* A name stands alone until the client sends its year. */}
+                        {year && <span className="muted whitespace-nowrap text-sm tabular-nums">{year}</span>}
                       </li>
                     ))}
                   </ul>

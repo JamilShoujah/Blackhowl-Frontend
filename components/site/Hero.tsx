@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { type CSSProperties } from 'react';
-import { contactSectionHref } from '@/lib/content';
 
 // Order in which the pieces arrive during the load intro (see "Load intro" in app/globals.css).
 const step = (index: number) => ({ '--i': index }) as CSSProperties;
@@ -51,19 +50,12 @@ const Hero = () => (
         </span>
       </h1>
 
-      <div className="mt-8 flex flex-col gap-7 sm:mt-10 md:flex-row md:items-end md:justify-between">
-        <div className="intro-item max-w-[34rem]" style={step(2)}>
-          <p className="lede">
-            Creating, producing and managing live experiences that shape memorable events.
-          </p>
-        </div>
-        <a
-          href={contactSectionHref}
-          className="intro-item button w-full sm:w-auto sm:self-start md:self-auto"
-          style={step(3)}
-        >
-          Get in touch
-        </a>
+      {/* One line wherever the screen is wide enough for it (the client's request). On a phone
+          the sentence is too long for one line, so there it wraps into two even ones. */}
+      <div className="intro-item mt-8 sm:mt-10" style={step(2)}>
+        <p className="lede text-balance">
+          Creating, producing and managing live experiences that shape memorable events.
+        </p>
       </div>
     </div>
   </section>

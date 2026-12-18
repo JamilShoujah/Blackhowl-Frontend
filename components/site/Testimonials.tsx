@@ -45,10 +45,10 @@ const Testimonials = () => {
   }, [index]);
 
   return (
-    <section className="section">
+    <section id="clients" className="section">
       <div className="wrap grid gap-8 lg:grid-cols-12 lg:gap-16">
         <div className="flex flex-col lg:col-span-4">
-          <Headline text="What our clients say" className="display-lg" />
+          <Headline text="Our clients" className="display-lg" />
 
           <div data-reveal="rise" className="mt-6 hidden items-center gap-3 lg:mt-auto lg:flex">
             <TestimonialNav shift={shift} position={position} />
@@ -78,7 +78,9 @@ const Testimonials = () => {
                 <p className="display display-md">
                   <TestimonialName testimonial={testimonial} />
                 </p>
-                <p className="muted mt-1.5">{testimonial.attribution}</p>
+                <p className="muted mt-1.5">
+                  <Attribution testimonial={testimonial} />
+                </p>
               </div>
             </figcaption>
           </figure>
@@ -97,9 +99,11 @@ const Testimonials = () => {
           </blockquote>
           <figcaption className="swap-in rule mt-8 pt-5" style={{ '--i': 1 } as CSSProperties}>
             <p className="display display-md">
-                  <TestimonialName testimonial={testimonial} />
-                </p>
-            <p className="muted mt-1.5">{testimonial.attribution}</p>
+              <TestimonialName testimonial={testimonial} />
+            </p>
+            <p className="muted mt-1.5">
+              <Attribution testimonial={testimonial} />
+            </p>
           </figcaption>
         </figure>
       </Overlay>
@@ -107,7 +111,7 @@ const Testimonials = () => {
   );
 };
 
-// The name links to the person's or their company's page when there is one (url in lib/content.ts).
+// The name links to the person's own page when there is one (url in lib/content.ts).
 const TestimonialName = ({ testimonial: { name, url } }: { testimonial: Testimonial }) =>
   url ? (
     <a href={url} target="_blank" rel="noopener noreferrer" className="text-link">
@@ -116,6 +120,24 @@ const TestimonialName = ({ testimonial: { name, url } }: { testimonial: Testimon
   ) : (
     name
   );
+
+// The line under the name, with each name listed in links (lib/content.ts) linking to its own
+// page. Splitting on one capturing group keeps the names in the list, at the odd places.
+const Attribution = ({ testimonial: { attribution, links = {} } }: { testimonial: Testimonial }) => {
+  const names = Object.keys(links).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+  if (!names.length) return attribution;
+
+  return attribution.split(new RegExp(`(${names.join('|')})`)).map((part, index) =>
+    index % 2 ? (
+      <a key={part} href={links[part]} target="_blank" rel="noopener noreferrer" className="text-link">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+};
 
 const TestimonialNav = ({ shift, position }: { shift: (direction: number) => void; position: string }) => (
   <>

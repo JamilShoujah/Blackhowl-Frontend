@@ -19,6 +19,9 @@ const all = [...viewable, ...projects.filter((project) => !hasPhoto(project))];
 
 const pad = (count: number) => String(count).padStart(2, '0');
 
+// How a project is named aloud: with its year, once it has one.
+const titleOf = ({ name, year }: Project) => (year ? `${name}, ${year}` : name);
+
 // How wide a lightbox photo is on screen, so the browser asks for an optimised file of that
 // size (the originals run to 3 MB and 4000px). On a phone this is deliberately the 82vw the
 // rail's photos ask for (sizes, below), so the tapped photo resolves to the same file the rail
@@ -168,7 +171,7 @@ const Projects = () => {
       className="py-16 sm:py-28 lg:py-36"
     >
       <div className="wrap flex items-end justify-between gap-6 px-6 sm:px-10 lg:px-16 2xl:px-0">
-        <Headline text="Some projects" className="display-xl" />
+        <Headline text="Our projects" className="display-xl" />
         {/* On a phone with reduced motion nothing in this row shows (projects.css hides the stop
             button), so the row goes too and its gap takes no room from the headline. */}
         <div data-reveal="rise" className="rail-controls flex gap-3 max-sm:motion-reduce:hidden">
@@ -223,7 +226,7 @@ const Projects = () => {
         </p>
       )}
 
-      <Overlay open={open} onClose={close} label={`${project.name}, ${project.year}`} onStep={step}>
+      <Overlay open={open} onClose={close} label={titleOf(project)} onStep={step}>
         {/* Fixed at the top and outside the content that swaps, so the arrows never remount and
             never move from under the finger. */}
         <div className="overlay-steps">
@@ -255,7 +258,7 @@ const Projects = () => {
               >
                 <Image
                   src={photo.src}
-                  alt={photo.alt ?? `${project.name}, ${project.year}`}
+                  alt={photo.alt ?? titleOf(project)}
                   width={photo.width}
                   height={photo.height}
                   sizes={lightboxSizes}
@@ -268,9 +271,11 @@ const Projects = () => {
           </div>
 
           <div className="shrink-0 lg:w-[21rem]">
-            <p className="swap-in muted tabular-nums" style={{ '--i': 1 } as CSSProperties}>
-              {project.year}
-            </p>
+            {project.year && (
+              <p className="swap-in muted tabular-nums" style={{ '--i': 1 } as CSSProperties}>
+                {project.year}
+              </p>
+            )}
             <h3 className="swap-in display display-lg mt-2" style={{ '--i': 2 } as CSSProperties}>
               {project.name}
             </h3>
@@ -326,7 +331,7 @@ const ProjectCard = ({
         <button
           type="button"
           data-reveal={copy ? undefined : 'curtain'}
-          aria-label={`View ${project.name}, ${project.year}`}
+          aria-label={`View ${titleOf(project)}`}
           onClick={onView}
           className="project-frame"
         >
@@ -363,7 +368,7 @@ const ProjectCaption = ({ project }: { project: Project }) => (
   <>
     <h3 className="project-name display display-md mt-4 text-balance">{project.name}</h3>
     <p className="project-meta muted mt-1.5 flex flex-wrap items-baseline gap-x-3">
-      <span className="text-sm tabular-nums">{project.year}</span>
+      {project.year && <span className="text-sm tabular-nums">{project.year}</span>}
       <span>{project.role}</span>
     </p>
   </>
