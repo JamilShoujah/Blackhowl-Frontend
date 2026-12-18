@@ -1,0 +1,65 @@
+import Image from 'next/image';
+import { type CSSProperties } from 'react';
+
+// Order in which the pieces arrive during the load intro (see "Load intro" in app/globals.css).
+const step = (index: number) => ({ '--i': index }) as CSSProperties;
+
+// The photo covers the screen, so on a tall screen it is drawn 1.5x as wide as the screen is
+// high (it is a 3:2 photo). Telling the browser that stops phones downloading a small copy and
+// stretching it.
+const heroSizes = '(max-aspect-ratio: 3/2) 150vh, 100vw';
+
+// A backstage photo fills the screen under the headline. On load the headline is the title
+// card: it rises on plain coal, then a curtain parts over the photo (see "Load intro" in
+// app/globals.css).
+const Hero = () => (
+  <section id="top" className="hero relative flex flex-col overflow-hidden px-6 pb-10 pt-28 sm:px-10 sm:pb-14 lg:px-16">
+    <Image
+      src="/media/blackhowl/hero-backstage.jpg"
+      alt="Black Howl backstage crew member watching a live show"
+      fill
+      priority
+      className="hero-photo object-cover object-[52%_center]"
+      sizes={heroSizes}
+    />
+    <Image
+      src="/media/blackhowl/hero-backstage.jpg"
+      alt=""
+      fill
+      priority
+      className="hero-photo hero-lights object-cover object-[52%_center]"
+      sizes={heroSizes}
+    />
+    <div className="hero-tint absolute inset-0" />
+    <div className="hero-scrim absolute inset-0" />
+
+    <div className="relative z-10 mt-auto">
+      {/* The title card's hairline: drawn above the headline, gone as the curtain opens. */}
+      <span aria-hidden="true" className="intro-rule" />
+      {/* Each line sits in a mask and rises out of it from its own baseline. */}
+      <h1 className="display">
+        <span className="hero-mask display-md block">
+          <span className="intro-item intro-line block text-bone/80" style={step(0)}>
+            Welcome to
+          </span>
+        </span>
+        <span className="hero-mask display-hero mt-1 block sm:mt-3">
+          <span className="intro-item intro-line block" style={step(1)}>
+            Black Howl
+          </span>
+        </span>
+      </h1>
+
+      {/* One line wherever the screen is wide enough for it (the client's request). On a phone
+          the sentence is too long for one line, so there it wraps into even lines: two, or three
+          on a phone narrower than 387px. */}
+      <div className="intro-item mt-8 sm:mt-10" style={step(2)}>
+        <p className="lede text-balance">
+          Creating, producing and managing live experiences that shape memorable events.
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
+export default Hero;

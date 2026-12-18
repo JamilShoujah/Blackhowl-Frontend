@@ -1,0 +1,62 @@
+/* Testimonials and Contact. Plain CSS; movement only inside prefers-reduced-motion: no-preference. */
+
+/* Testimonials need nothing here: a change of statement is the shared .swap-in from base.css,
+   set up in components/site/Testimonials.tsx. */
+
+/* ---------- Footer: the house lights come up ---------- */
+
+/* While the footer waits below the screen (Motion marks it with data-seen) a coal cover lies
+   over the lights. On arrival the cover fades away over 2.4s, a length used only here.
+   A cover, and not opacity on the lights themselves: a fading group would cut their screen
+   blends off from the page behind and change the look. It is painted last, so it also covers
+   .club-shade; the words sit in a layer above it and can be read throughout.
+   Motion marks nothing under reduced motion, so this needs no media query. */
+.club-lights[data-seen]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-coal);
+  pointer-events: none;
+}
+
+.club-lights[data-seen='yes']::after {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2400ms ease,
+    visibility 0s 2400ms;
+}
+
+/* ---------- Copy address: the label gives way to Copied inside a mask ---------- */
+
+/* Both labels share one grid cell, so the wider one sets the width and the button never changes
+   size. Copied waits below the mask; when the address is copied the label leaves through the
+   top and Copied rises into its place. The mask is open at the sides, so letters are not cut,
+   and deep enough below for the link's underline. */
+.label-swap {
+  display: grid;
+  justify-items: start;
+  clip-path: inset(-0.12em -1em -0.4em);
+}
+
+.label-swap > span {
+  grid-area: 1 / 1;
+}
+
+.label-swap > :last-child {
+  translate: 0 var(--line-drop);
+}
+
+.label-swap[data-on] > :first-child {
+  translate: 0 calc(var(--line-drop) * -1);
+}
+
+.label-swap[data-on] > :last-child {
+  translate: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .label-swap > span {
+    transition: translate var(--t-ui) var(--ease-arrive);
+  }
+}

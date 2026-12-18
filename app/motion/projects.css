@@ -1,0 +1,189 @@
+/* Projects and the lightbox. Plain CSS; movement only inside prefers-reduced-motion: no-preference. */
+
+/* ---------- Rail ---------- */
+
+/* The carousel (components/site/rail.ts) is running: Projects.tsx marks the section, and the
+   rail stops being a scroller. The engine moves the list with one transform, so nothing else,
+   not a swipe, not the keyboard's focus, can move it too. */
+#projects[data-rail='live'] .project-rail {
+  overflow: clip; /* not a scroll container at all: focus cannot scroll it */
+  /* up-and-down swipes and pinches stay the browser's; a sideways one is the carousel's */
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  /* a drag must not select the captions, nor a long press call up the photo's menu */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Safari before 16 has no clip. Hidden is the nearest thing: focus can still scroll it, and the
+   engine puts it back. A rule of its own, because the build drops a fallback written as a second
+   overflow line in the rule above. */
+@supports not (overflow: clip) {
+  #projects[data-rail='live'] .project-rail {
+    overflow: hidden;
+  }
+}
+
+/* The engine places the row itself, with the first card in the middle of the screen. */
+#projects[data-rail='live'] .project-track {
+  padding-inline: 0;
+  will-change: transform;
+}
+
+/* A lit card is in colour. The rail arrives fully lit; as the house lights go down the engine
+   drains every card but the one in the middle to black and white (it writes each photo's filter). */
+#projects[data-rail='live'] .project-image {
+  filter: none;
+}
+
+#projects .project-rail[data-dragging],
+#projects .project-rail[data-dragging] .project-frame {
+  cursor: grabbing;
+}
+
+/* The cards on screen and one step either side (the engine marks them) are the only ones whose
+   light changes, so only they get layers of their own. No transition may ever be put on these
+   properties: the engine writes them every frame, and a transition would make them lag. */
+.project-card[data-near] :is(.project-image, .project-shade, .project-name, .project-meta) {
+  will-change: transform, opacity;
+}
+
+/* The copies have no curtain to part: they are out of sight until the rail first comes on
+   screen, then fade in (under Movement, below). */
+#projects:not([data-arrived]) .project-card[inert] {
+  opacity: 0;
+}
+
+/* A pressed card dims. A dim and not a zoom, because the photo is also what a finger swipes, and
+   it must not move as a swipe starts. Buttons only: a card still waiting for its photo
+   (.project-frame-empty) opens nothing, so it must not answer. */
+button.project-frame:active {
+  opacity: 0.8;
+}
+
+/* Once the press has become a drag, the card is being carried, not pressed. */
+.project-rail[data-dragging] button.project-frame:active {
+  opacity: 1;
+}
+
+/* The usual ring, 4px out, is cut off by the rail's top edge, and a ring inside the frame is
+   painted under the photo. So: flush against the frame, with 2px of room above it in the rail. */
+.project-rail {
+  padding-top: 2px;
+}
+
+.project-frame:focus-visible {
+  outline-offset: 0;
+}
+
+/* The rail only moves by itself without reduced motion, so only then is there anything to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .rail-stop {
+    display: none;
+  }
+}
+
+/* ---------- Overlay: fade in and out ---------- */
+
+/* A sideways arrival inside (SWAP) must never give the layer a sideways scroll. */
+.overlay {
+  overflow-x: hidden;
+}
+
+/* Overlay.tsx sets data-closing, waits for this fade, then closes the dialog. */
+.overlay[data-closing] {
+  opacity: 0;
+}
+
+/* ---------- Lightbox ---------- */
+
+/* Previous, next and the counter: fixed in the top band beside the close button (the overlay's
+   top padding keeps that band clear), so they never move as projects change. Placed with
+   padding, not top and left, so the row fills its corner of the band: a tap that just misses an
+   arrow lands on the row, not on the layer behind it, where it would close the lightbox. */
+.overlay-steps {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 1.25rem 0 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Coal behind each, so a long project scrolls under them cleanly. Kept at this weight on
+   purpose: anything heavier would beat the arrows' hover and press fills and hide the glyph. */
+.overlay-steps > * {
+  background: var(--color-coal);
+}
+
+.overlay-steps p {
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+}
+
+/* A photo's place, held and shown as a faint plate before the file arrives, so the text under
+   it never jumps. As large as the screen allows, never larger than the photo itself. */
+.overlay-frame {
+  flex: none;
+  width: min(100%, calc(68dvh * var(--ratio)), calc(var(--w) * 1px));
+  aspect-ratio: var(--ratio);
+  background: rgb(243 244 241 / 5%);
+}
+
+.overlay-frame > .overlay-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 1024px) {
+  .overlay-steps {
+    padding-left: 4rem;
+  }
+
+  .overlay-frame {
+    width: min(100%, calc((100dvh - 9rem) * var(--ratio)), calc(var(--w) * 1px));
+  }
+}
+
+/* ---------- Movement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The copies arrive with the curtains' own time and curve. */
+  .project-card[inert] {
+    transition: opacity var(--t-curtain) var(--ease-cross);
+  }
+
+  /* Fast down, slow back up, like every other press. */
+  .project-frame {
+    transition: opacity var(--t-ui) ease;
+  }
+
+  button.project-frame:active {
+    transition-duration: var(--t-press);
+  }
+
+  /* Out: a transition, so it starts from wherever the layer is. */
+  .overlay {
+    transition: opacity var(--t-exit) ease;
+  }
+
+  /* In: a keyframe on [open], which plays in every browser each time the dialog is shown. */
+  .overlay[open] {
+    animation: intro-fade var(--t-ui) ease backwards; /* keyframes in globals.css */
+  }
+
+  /* Must stay below .overlay[open] (same weight): closing early drops the fade in. */
+  .overlay[data-closing] {
+    animation: none;
+  }
+
+  /* A lightbox photo fades into its plate a little quicker than a page photo. In this block so
+     the 200ms that reduced motion gets (base.css) still applies there. */
+  .overlay-photo[data-loaded='yes'] {
+    animation-duration: var(--t-ui);
+  }
+}
