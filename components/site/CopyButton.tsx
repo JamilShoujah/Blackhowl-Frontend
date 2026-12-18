@@ -1,34 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
-// Copies a value to the clipboard and says so. If the browser refuses, nothing breaks:
-// the value is always shown as selectable text beside this button.
+// Copies a value to the clipboard and says so. It reads as a link in a line of text. If the
+// browser refuses the copy, the value itself is shown after it, ready to be selected.
 // Both labels are always in the button, stacked in one cell (.label-swap), so its width never
-// changes; the spoken name stays the label, and the status line below announces the copy.
+// changes; the spoken name stays the label, and the status line below announces the outcome.
 const CopyButton = ({ value, label }: { value: string; label: string }) => {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<'idle' | 'copied' | 'refused'>('idle');
+  // The timer that takes "Copied" away again. Every click stops it first, so a second click
+  // gets its full time and a refusal is never wiped by an earlier copy's timer.
+  const timer = useRef(0);
 
   const copy = async () => {
+    window.clearTimeout(timer.current);
+
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      setState('copied');
+      timer.current = window.setTimeout(() => setState('idle'), 2500);
     } catch {
-      setCopied(false);
+      setState('refused');
     }
   };
 
   return (
     <>
-      <button type="button" onClick={copy} className="button button-quiet">
-        <span className="label-swap" data-on={copied || undefined}>
+      {/* A little clear of the words before it (ml-1), so its focus ring does not run over them. */}
+      <button type="button" onClick={copy} className="text-link ml-1 py-3 text-bone">
+        <span className="label-swap" data-on={state === 'copied' || undefined}>
           <span>{label}</span>
           <span aria-hidden="true">Copied</span>
         </span>
-      </button>
+      </button>{' '}
+      {/* That plain space, and not a margin, stands before the value: where the line breaks there
+          the value starts flush with the lines above it, and selecting it takes the value alone. */}
+      {state === 'refused' && <span className="select-all text-bone">{value}</span>}
       <span role="status" className="sr-only">
-        {copied ? `${value} copied` : ''}
+        {state === 'copied' ? `${value} copied` : state === 'refused' ? `Could not copy. It is ${value}` : ''}
       </span>
     </>
   );

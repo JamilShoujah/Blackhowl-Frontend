@@ -31,11 +31,12 @@
 
 /* Both labels share one grid cell, so the wider one sets the width and the button never changes
    size. Copied waits below the mask; when the address is copied the label leaves through the
-   top and Copied rises into its place. The mask is open at the sides, so letters are not cut. */
+   top and Copied rises into its place. The mask is open at the sides, so letters are not cut,
+   and deep enough below for the link's underline. */
 .label-swap {
   display: grid;
-  justify-items: center;
-  clip-path: inset(-0.12em -1em);
+  justify-items: start;
+  clip-path: inset(-0.12em -1em -0.4em);
 }
 
 .label-swap > span {
