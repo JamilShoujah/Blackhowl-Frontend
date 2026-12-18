@@ -58,7 +58,7 @@ const smoothstep = (lo: number, hi: number, x: number) => {
 
 // Measured, never assumed and never rounded: the card's width comes from CSS and can carry a
 // fraction of a pixel (a zoomed page, a browser that cannot round it there), and that fraction
-// times sixteen cards would show as a jump at the wrap.
+// times the number of cards would show as a jump at the wrap.
 const measure = (rail: HTMLElement) => {
   const track = rail.firstElementChild as HTMLElement;
   const cardW = track.firstElementChild!.getBoundingClientRect().width;

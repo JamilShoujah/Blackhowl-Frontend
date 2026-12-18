@@ -40,7 +40,7 @@
 }
 
 /* The solid state is a plate behind the docked strip, dissolved in as one thing, blur
-   included. 4.5rem tall, the same as the scroll margin under section headings. */
+   included. 4.5rem tall, the same as the page's scroll padding (html, app/globals.css). */
 .site-header::before {
   content: '';
   position: absolute;

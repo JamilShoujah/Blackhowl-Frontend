@@ -32,6 +32,9 @@ html {
   /* a dark page for the browser's own parts too (scrollbars, form controls) */
   color-scheme: dark;
   scroll-behavior: smooth;
+  /* the fixed header's height: a section reached by a link, and a control the keyboard moves
+     to, stops below the header and not under it */
+  scroll-padding-top: 4.5rem;
   /* room for the scrollbar is kept while the menu or lightbox locks scrolling, so the page
      does not shift sideways */
   scrollbar-gutter: stable;
@@ -52,7 +55,8 @@ a {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--color-aurora-green);
   outline-offset: 4px;
 }
@@ -60,11 +64,6 @@ button:focus-visible {
 ::selection {
   background: var(--color-bone);
   color: var(--color-coal);
-}
-
-section[id],
-footer[id] {
-  scroll-margin-top: 4.5rem;
 }
 
 /* ---------- Type ---------- */
@@ -320,7 +319,7 @@ footer[id] {
    The page opens as a title card. On plain coal a hairline draws across the screen and the
    hero's own headline rises out of its mask under it: the name in type, nothing else. Then
    the line runs off to the right, the coal parts from the centre over the stage photo, and
-   the text, the button and the header settle in. It is the page's own four moves (RULE,
+   the text and the header settle in. It is the page's own four moves (RULE,
    LINES, CURTAIN, RISE: app/motion/base.css), once each, in about two seconds, once per
    visit. Any scroll, tap or key press hurries it to its end rather than cutting it (Header).
 
@@ -883,6 +882,19 @@ main img:not(.hero-photo, .overlay-photo, .in-colour) {
   .overlay-close {
     right: 4rem;
   }
+
+  /* A project's words, beside its photos. The column is as tall as the screen less the layer's
+     padding above and below (5.5rem + 3rem), with the words in its middle, and it holds at the
+     top while a tall stack of photos scrolls past: the name never opens below the screen. */
+  .overlay-text {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: calc(100dvh - 8.5rem);
+  }
 }
 
 /* ---------- Testimonials ---------- */
@@ -912,6 +924,29 @@ main img:not(.hero-photo, .overlay-photo, .in-colour) {
 .mobile-menu {
   background: var(--color-coal);
   overflow-y: auto;
+}
+
+/* A short screen (a phone on its side, or a small one with the browser's bars up): the names are
+   set smaller, and side by side in two columns when the screen is wider than it is tall, so
+   the whole menu and its button fit without scrolling. */
+@media (max-height: 500px) {
+  .mobile-menu {
+    padding-top: 5.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .mobile-menu li a {
+    font-size: clamp(1.5rem, 9vh, 2.6rem);
+    padding-block: 0.6rem;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .mobile-menu ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
 }
 
 /* The menu button is for phones only (.icon-button sets its own display, so this is done here). */

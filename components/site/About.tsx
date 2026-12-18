@@ -10,13 +10,14 @@ const About = () => (
       <div className="mt-8 grid gap-x-16 gap-y-8 sm:mt-14 sm:gap-y-12 lg:grid-cols-12">
         <div className="flex flex-col gap-8 sm:gap-10 lg:col-span-5">
           <div>
-            {/* The client's own words, 18 December 2026. Her one paragraph is set as two. */}
-            <p data-reveal="rise" className="lede muted max-w-[32rem]">
+            {/* The client's own words, 18 December 2026. Her one paragraph is set as two. Neither
+                ends on a word alone, and a no-break space keeps "Al Ain" on one line. */}
+            <p data-reveal="rise" className="lede muted max-w-[32rem] text-pretty">
               Black Howl is a pack, not an agency. Event crews who build the show and run it, shoot crews who
               capture it, and independent photographers, videographers, designers, and coders who make it better.
             </p>
-            <p data-reveal="rise" className="lede mt-6 max-w-[32rem]">
-              We&apos;ve been on the road since {firstYear}, from Beirut and Byblos to Al Ain, Sydney, and Tokyo.
+            <p data-reveal="rise" className="lede mt-6 max-w-[32rem] text-balance">
+              We&apos;ve been on the road since {firstYear}, from Beirut and Byblos to Al&nbsp;Ain, Sydney, and Tokyo.
             </p>
           </div>
         </div>

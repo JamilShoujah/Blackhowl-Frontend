@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 //   data-live hosts get 'on' or 'off' as they enter and leave the screen;
 //   photos still loading get data-loaded='no', then 'yes'.
 // It only ever writes those attributes and variables, never className, so a React re-render
-// cannot undo it. Two observers for the whole page, no scroll listener.
+// cannot undo it. Three observers for the whole page, no scroll listener.
 const Motion = () => {
   useEffect(() => {
     // 1. Photos: any img marked data-loaded='no' (by this script or by a component) is flipped when
@@ -40,31 +40,44 @@ const Motion = () => {
     document.querySelectorAll('[data-live]').forEach((el) => live.observe(el));
 
     // 4. Reveals: once, then forgotten.
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        let order = 0;
-        for (const { target, isIntersecting } of entries) {
-          if (!isIntersecting) continue;
-          const el = target as HTMLElement;
-          if (el.dataset.reveal === 'lines') {
-            // Number the lines now, when the breakpoint and the loaded font are both final.
-            let line = -1;
-            let last = NaN;
-            el.querySelectorAll<HTMLElement>('.word').forEach((word) => {
-              if (word.offsetTop !== last) {
-                last = word.offsetTop;
-                line += 1;
-              }
-              word.style.setProperty('--line', String(line));
-            });
-          }
-          // Neighbours that arrive together follow one another; capped so nothing waits long.
-          el.style.setProperty('--order', String(Math.min(order++, 3)));
-          el.dataset.seen = 'yes';
-          reveal.unobserve(el);
+    const show = (entries: IntersectionObserverEntry[]) => {
+      let order = 0;
+      for (const { target, isIntersecting } of entries) {
+        const el = target as HTMLElement;
+        if (!isIntersecting || el.dataset.seen !== 'no') continue;
+        if (el.dataset.reveal === 'lines') {
+          // Number the lines now, when the breakpoint and the loaded font are both final.
+          let line = -1;
+          let last = NaN;
+          el.querySelectorAll<HTMLElement>('.word').forEach((word) => {
+            if (word.offsetTop !== last) {
+              last = word.offsetTop;
+              line += 1;
+            }
+            word.style.setProperty('--line', String(line));
+          });
         }
+        // Neighbours that arrive together follow one another; capped so nothing waits long.
+        el.style.setProperty('--order', String(Math.min(order++, 3)));
+        el.dataset.seen = 'yes';
+        reveal.unobserve(el);
+        resting.unobserve(el);
+      }
+    };
+    //    A piece is revealed as it rises past a line a tenth of the screen above the bottom edge.
+    const reveal = new IntersectionObserver(show, { rootMargin: '0px 0px -10% 0px' });
+    //    The page can also stop with a piece under that line (a link in the header glides to a
+    //    section and rests there), where it would wait, on screen and unseen, for the next
+    //    scroll. So a piece is revealed as well a moment after most of it has come on screen. A
+    //    piece on its way up the page reaches the line within that moment, and is revealed there
+    //    as ever. Six tenths and not all of it: a waiting piece sits a little low, and the
+    //    project rail cuts that part off.
+    const resting = new IntersectionObserver(
+      (entries) => {
+        const mostly = entries.filter((entry) => entry.intersectionRatio >= 0.6);
+        if (mostly.length) window.setTimeout(() => show(mostly), 400);
       },
-      { rootMargin: '0px 0px -10% 0px' },
+      { threshold: 0.6 },
     );
 
     //    A control that takes focus inside something still unrevealed (it can sit in the bottom
@@ -75,6 +88,7 @@ const Motion = () => {
       if (!el) return;
       el.dataset.seen = 'yes';
       reveal.unobserve(el);
+      resting.unobserve(el);
     };
     document.addEventListener('focusin', focused);
 
@@ -91,7 +105,10 @@ const Motion = () => {
       // swipe rail (left), and anything in the last quarter-screen of the page (reach), which
       // could sit inside the observer's bottom margin for ever and stay hidden.
       if (!deep && !el.dataset.seen && top >= fold - 1 && left < innerWidth && top + scrollY < reach) el.dataset.seen = 'no';
-      if (el.dataset.seen === 'no') reveal.observe(el);
+      if (el.dataset.seen === 'no') {
+        reveal.observe(el);
+        resting.observe(el);
+      }
     });
     if (!deep) {
       document.querySelectorAll<HTMLImageElement>('main img:not(.hero-photo)').forEach((img) => {
@@ -106,6 +123,7 @@ const Motion = () => {
       document.removeEventListener('focusin', focused);
       live.disconnect();
       reveal.disconnect();
+      resting.disconnect();
     };
   }, []);
 

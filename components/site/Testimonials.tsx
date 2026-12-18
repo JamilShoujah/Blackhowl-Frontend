@@ -73,7 +73,9 @@ const Testimonials = () => {
               )}
             </div>
 
-            <figcaption className="rule mt-4 min-h-[6.5rem] pt-5 sm:min-h-[5.5rem]">
+            {/* Tall enough for the longest name and line under it, so nothing below moves from one
+                statement to the next: under 350px wide one of them takes a third line. */}
+            <figcaption className="rule mt-4 min-h-[6.5rem] pt-5 max-[350px]:min-h-[7.75rem] sm:min-h-[5.5rem]">
               <div key={index} className="swap-in" style={{ '--i': 2 } as CSSProperties}>
                 <p className="display display-md">
                   <TestimonialName testimonial={testimonial} />

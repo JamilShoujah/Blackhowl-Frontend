@@ -22,11 +22,16 @@ const pad = (count: number) => String(count).padStart(2, '0');
 // How a project is named aloud: with its year, once it has one.
 const titleOf = ({ name, year }: Project) => (year ? `${name}, ${year}` : name);
 
+// A card crops its photo to a tall 4:5 frame, filled by the photo's height. So a wide photo is
+// drawn this many times wider than the card, and is fetched that much larger (sizes, below):
+// asked for at the card's own width it would be stretched soft.
+const spill = ({ width, height }: { width: number; height: number }) => Math.max(1, (1.25 * width) / height);
+
 // How wide a lightbox photo is on screen, so the browser asks for an optimised file of that
-// size (the originals run to 3 MB and 4000px). On a phone this is deliberately the 82vw the
-// rail's photos ask for (sizes, below), so the tapped photo resolves to the same file the rail
-// already loaded and opens from cache.
-const lightboxSizes = '(min-width: 1024px) 70vw, (min-width: 640px) 100vw, 82vw';
+// size (the originals run to 3 MB and 4000px). On a phone a project's own photo deliberately
+// asks for what its card asks for (82vw times its spill), so the tapped photo resolves to the
+// same file the rail already loaded and opens from cache.
+const lightboxSizes = (wider = 1) => `(min-width: 1024px) 70vw, (min-width: 640px) 100vw, ${Math.floor(82 * wider)}vw`;
 
 // The plain rail only (reduced motion): an arrow moves it to the next card's edge, in one cut,
 // and from either end it goes round to the other.
@@ -202,7 +207,18 @@ const Projects = () => {
         <style>{'#projects .rail-controls{display:none}'}</style>
       </noscript>
 
-      <div ref={railRef} className="project-rail mt-8 sm:mt-14">
+      {/* The plain rail only: a card the keyboard reaches is brought clear of the screen's edge.
+          Not for the mouse, whose press also gives a card focus: the rail would move from under
+          the pointer and the click would be lost. */}
+      <div
+        ref={railRef}
+        className="project-rail mt-8 sm:mt-14"
+        onFocus={({ target }) => {
+          if (!engine.current && target.matches('.project-frame:focus-visible')) {
+            target.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+          }
+        }}
+      >
         <ul className="project-track">
           {/* The copies: the end of the set before its start, and its start after its end. They
               exist only while the carousel runs. */}
@@ -261,7 +277,7 @@ const Projects = () => {
                   alt={photo.alt ?? titleOf(project)}
                   width={photo.width}
                   height={photo.height}
-                  sizes={lightboxSizes}
+                  sizes={lightboxSizes(index ? 1 : spill(photo))}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   data-loaded="no"
                   className="overlay-photo"
@@ -270,7 +286,7 @@ const Projects = () => {
             ))}
           </div>
 
-          <div className="shrink-0 lg:w-[21rem]">
+          <div className="overlay-text shrink-0 lg:w-[21rem]">
             {project.year && (
               <p className="swap-in muted tabular-nums" style={{ '--i': 1 } as CSSProperties}>
                 {project.year}
@@ -303,7 +319,7 @@ const Projects = () => {
               src={neighbour.image}
               width={neighbour.width}
               height={neighbour.height}
-              sizes={lightboxSizes}
+              sizes={lightboxSizes(spill(neighbour))}
             />
           );
         })}
@@ -343,7 +359,7 @@ const ProjectCard = ({
             draggable={false}
             className="project-image"
             style={{ objectPosition: project.focus }}
-            sizes="(max-width: 640px) 82vw, 30rem"
+            sizes={`(max-width: 640px) ${Math.floor(82 * spill(project))}vw, ${Math.floor(30 * spill(project))}rem`}
             loading={eager ? 'eager' : 'lazy'}
           />
           <span aria-hidden="true" className="project-shade" />

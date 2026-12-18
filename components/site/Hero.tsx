@@ -51,7 +51,8 @@ const Hero = () => (
       </h1>
 
       {/* One line wherever the screen is wide enough for it (the client's request). On a phone
-          the sentence is too long for one line, so there it wraps into two even ones. */}
+          the sentence is too long for one line, so there it wraps into even lines: two, or three
+          on a phone narrower than 387px. */}
       <div className="intro-item mt-8 sm:mt-10" style={step(2)}>
         <p className="lede text-balance">
           Creating, producing and managing live experiences that shape memorable events.
